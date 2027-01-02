@@ -42,6 +42,7 @@
 const { nameOf, parentOf, pathsOf } = require("../lib/paths.js")
 const { firstLine } = require("../lib/failed.js")
 const { inTempFolder } = require("../lib/tempfolder.js")
+const { withFreePath } = require("../lib/freepath.js")
 
 // Not ".ts", which is TypeScript more often than a video.
 const VIDEO = /\.(mp4|m4v|mov|mkv|webm|avi|mpe?g|m2ts|mts|wmv|flv|3gp|ogv)$/i
@@ -82,24 +83,13 @@ function reasonOf(stderr) {
 }
 
 function plugin(cl) {
-    // The names that are being written, since a file is there only once it was moved.
-    const writing = new Set()
-
     /** Moves a finished file beside the video under a name that nothing has: "a.gif", then "a 2.gif". */
-    async function moveBeside(made, path, addition, extension) {
-        const start = `${path.replace(VIDEO, "")}${addition}`
-        let to = `${start}.${extension}`
-        for (let number = 2; writing.has(to.toLowerCase()) || cl.host.fs.exists(to); number++) to = `${start} ${number}.${extension}`
-        writing.add(to.toLowerCase())
-        try {
-            const { code, stderr } = await cl.exec("/bin/mv", ["-n", made, to])
-            // mv can call it a success when a file took the name meanwhile and nothing was moved.
-            if (code !== 0 || cl.host.fs.exists(made)) throw new Error(firstLine(stderr) || `${nameOf(to)} is there already`)
-            return to
-        } finally {
-            writing.delete(to.toLowerCase())
-        }
-    }
+    const moveBeside = (made, path, addition, extension) => withFreePath(cl, `${path.replace(VIDEO, "")}${addition}`, `.${extension}`, async (to) => {
+        const { code, stderr } = await cl.exec("/bin/mv", ["-n", made, to])
+        // mv can call it a success when a file took the name meanwhile and nothing was moved.
+        if (code !== 0 || cl.host.fs.exists(made)) throw new Error(firstLine(stderr) || `${nameOf(to)} is there already`)
+        return to
+    })
 
     async function ffmpeg(args, signal) {
         const { code, stderr } = await cl.exec("ffmpeg", ["-nostdin", "-v", "error", "-y", ...args], { signal })

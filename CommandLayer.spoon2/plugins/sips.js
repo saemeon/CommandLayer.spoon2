@@ -25,6 +25,7 @@
 "use strict"
 
 const { nameOf, pathsOf } = require("../lib/paths.js")
+const { withFreePath } = require("../lib/freepath.js")
 
 const PICTURE = /\.(png|jpe?g|heic|heif|webp|avif|tiff?|gif|bmp|jp2|psd)$/i
 /** @type {Record<string, { format: string, extension: string, same: RegExp }>} */
@@ -43,18 +44,6 @@ const FAILED = { code: 1 }
 const sizeOf = (text) => /^\d+$/.test(text) ? Number(text) : NaN
 
 function plugin(cl) {
-    // The names that are being written, since a file is there only once sips is done.
-    const writing = new Set()
-
-    /** A path beside the picture that no file has: "a 800px.jpg", then "a 800px 2.jpg". */
-    function freePath(path, addition, extension = path.slice(path.lastIndexOf(".") + 1)) {
-        const start = `${path.slice(0, path.lastIndexOf("."))}${addition}`
-        const isTaken = (each) => writing.has(each.toLowerCase()) || cl.host.fs.exists(each)
-        let free = `${start}.${extension}`
-        for (let number = 2; isTaken(free); number++) free = `${start} ${number}.${extension}`
-        return free
-    }
-
     const ownPaths = (items) => pathsOf(items).map((path) => cl.host.expand(path)).filter((path) => PICTURE.test(path))
 
     // One after the other, so that two pictures do not get the same name.
@@ -63,13 +52,14 @@ function plugin(cl) {
         const made = []
         const failed = []
         for (const path of paths) {
-            const to = freePath(path, addition, extension)
-            writing.add(to.toLowerCase())
-            const { code, stderr } = await cl.exec("/usr/bin/sips", [...options, path, "--out", to])
-            writing.delete(to.toLowerCase())
-            // sips skips a file that it cannot find, and calls that a success.
-            if (code === 0 && cl.host.fs.exists(to)) made.push(to)
-            else failed.push(`${nameOf(path)}: ${/^Error: (.+)$/m.exec(stderr)?.[1] ?? "sips could not read it"}`)
+            const [start, own] = [path.slice(0, path.lastIndexOf(".")), path.slice(path.lastIndexOf(".") + 1)]
+            // "a 800px.jpg", then "a 800px 2.jpg".
+            await withFreePath(cl, `${start}${addition}`, `.${extension ?? own}`, async (to) => {
+                const { code, stderr } = await cl.exec("/usr/bin/sips", [...options, path, "--out", to])
+                // sips skips a file that it cannot find, and calls that a success.
+                if (code === 0 && cl.host.fs.exists(to)) made.push(to)
+                else failed.push(`${nameOf(path)}: ${/^Error: (.+)$/m.exec(stderr)?.[1] ?? "sips could not read it"}`)
+            })
         }
         const said = made.length > 1 ? `Made ${made.length} pictures` : made.map((path) => `Made ${nameOf(path)}`).join("")
         cl.alert([said, ...failed].filter(Boolean).join("\n"))

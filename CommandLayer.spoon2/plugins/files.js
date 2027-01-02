@@ -109,6 +109,7 @@ const { fillWhole } = require("../lib/fill.js")
 const { nameOf, parentOf, pathsOf, shortPath, withoutSlash } = require("../lib/paths.js")
 const { parseRecent } = require("../lib/spotlight.js")
 const { failedRow, firstLine } = require("../lib/failed.js")
+const { withFreePath } = require("../lib/freepath.js")
 
 const IS_FILE = "viewItem == 'file' || viewItem == 'folder' || viewItem == 'project'"
 
@@ -335,12 +336,12 @@ function plugin(cl) {
         const folder = parentOf(paths[0])
         if (paths.some((path) => parentOf(path) !== folder)) { cl.alert("Compress takes files of one folder"); return { code: 1 } }
         const start = `${folder}/${paths.length > 1 ? "Archive" : nameOf(paths[0])}`
-        let to = `${start}.zip`
-        for (let number = 2; cl.host.fs.exists(to); number++) to = `${start} ${number}.zip`
-        const result = await cl.exec("/usr/bin/zip", ["-q", "-r", "-y", to, ...paths.map((path) => `./${nameOf(path)}`), "-x", "*.DS_Store"], { cwd: folder })
-        if (result.code !== 0) { failed("compress", { stderr: result.stderr || result.stdout }); return result }
-        cl.alert(`Made ${nameOf(to)}`)
-        return { kind: "file", id: to, path: to, label: nameOf(to) }
+        return withFreePath(cl, start, ".zip", async (to) => {
+            const result = await cl.exec("/usr/bin/zip", ["-q", "-r", "-y", to, ...paths.map((path) => `./${nameOf(path)}`), "-x", "*.DS_Store"], { cwd: folder })
+            if (result.code !== 0) { failed("compress", { stderr: result.stderr || result.stdout }); return result }
+            cl.alert(`Made ${nameOf(to)}`)
+            return { kind: "file", id: to, path: to, label: nameOf(to) }
+        })
     }
 
     async function newFolder({ folder, name: typed }) {

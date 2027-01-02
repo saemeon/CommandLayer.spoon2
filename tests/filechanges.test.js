@@ -92,6 +92,12 @@ describe("changing files", () => {
         assert.deepEqual(listed("Archive.zip"), ["-b.txt", "a.txt", "c/"])
     })
 
+    it("gives two archives that are made at the same time a name each", async () => {
+        const made = world(["a.txt", "b.txt", "c.txt"])
+        await Promise.all(["b.txt", "c.txt"].map((name) => made.kernel.executeCommand("files.compress", { target: made.item("a.txt", name) })))
+        assert.deepEqual(made.there(), ["Archive 2.zip", "Archive.zip", "a.txt", "b.txt", "c.txt"])
+    })
+
     it("gives the archive to the next command, and stops a sequence when it made none", async () => {
         const made = world(["a.txt", "c/", "c/d.txt"])
         const taken = []
