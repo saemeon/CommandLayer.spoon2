@@ -437,8 +437,8 @@ and the value could run. `fillWhole` is for a text that is of no use half filled
 
 `${input:Question}` and `${pick:one,two}` ask in the launcher, once
 each; a question that is left runs nothing. A plugin asks in the middle of its work the same way:
-`cl.executeCommand("quickOpen.input", { placeholder, options })` resolves with the answer, or
-with undefined. Asked while a list stays open (`after: "stay"`, `shift+return`), it stands over the
+`cl.executeCommand("quickOpen.input", { placeholder, options, value })` resolves with the answer, or
+with undefined. `options` may be a function that gives them later. Without `options` it takes a text, and `value` is the one that stands in the field at first. Asked while a list stays open (`after: "stay"`, `shift+return`), it stands over the
 list, and the list comes back.
 
 ### Several commands

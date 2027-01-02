@@ -205,6 +205,22 @@ describe("voice", () => {
         assert.deepEqual([pasted.length, silent.host.alerts], [1, ["Nothing heard"]])
     })
 
+    it("shows what was dictated in the launcher first with voice.confirm, where it can be changed", async () => {
+        for (const [leave, wanted] of [[(host) => host.pick(0), ["Two words."]], [async (host) => { await host.type("Three words."); await host.pick(0) }, ["Three words."]], [(host) => host.escape(), []]]) {
+            const pasted = []
+            const system = () => ({ name: "system", commands: [{ id: "system.paste", title: "Paste", palette: false, run: ({ text }) => { pasted.push(text) } }] })
+            const made = world({ heard: { text: "Two words." }, extra: [system], settings: { "voice.confirm": true } })
+            made.kernel.executeCommand("voice.dictate")
+            await wait()
+            made.kernel.executeCommand("voice.dictate")
+            await wait()
+            assert.deepEqual([made.host.visible, made.host.view.query, pasted], [true, "Two words.", []])
+            await leave(made.host)
+            await wait()
+            assert.deepEqual([pasted, JSON.stringify(made.host.saved ?? "").includes("words")], [wanted, false])
+        }
+    })
+
     it("gives Dictate the words, the replacements, the clean-up and the muting that are set, and Speak a Command none", async () => {
         async function use(id, settings, error = "") {
             const given = []

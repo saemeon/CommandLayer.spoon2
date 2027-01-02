@@ -313,7 +313,7 @@ One item per plugin that is not built yet. The rules are in `docs/write/contribu
 #### The first round from the Raycast list, on screen
 done when: seen on screen (owner)
 - [ ] "ChatGPT: Ask" and a question opens ChatGPT with the question filled in or sent; "Ask about Selected Text…" too
-- [ ] a key on `voice.dictate`: the words are in the app in front, held and tapped
+- [ ] a key on `voice.dictate`: the words are in the app in front, held and tapped; with `voice.confirm`, in the launcher first
 - [ ] Dictate with `voice.words`, `voice.replace`, `voice.cleanUp` and `voice.mute`, with your own voice: the word is written right, the filler words are gone, the sound is off while it listens and comes back after
 - [ ] **Downloads**: Copy and then `cmd+v` in Finder gives the file; Move to… moves it
 - [ ] Change Case… replaces the selected text in a browser

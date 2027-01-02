@@ -97,7 +97,7 @@
   "urlhandler": {"version":"0.1.0","changed":"2027-01-02","code":"4a8219e20e18"},
   "uv": {"version":"0.1.0","changed":"2027-01-02","code":"361fa7f0de80"},
   "video": {"version":"0.1.0","changed":"2027-01-02","code":"fcd2f493c8a1"},
-  "voice": {"version":"0.1.0","changed":"2027-01-02","code":"44d29766c6a8"},
+  "voice": {"version":"0.2.0","changed":"2027-01-02","code":"ec66d99f03c3"},
   "vpn": {"version":"0.1.0","changed":"2027-01-02","code":"043cb0d2ba05"},
   "vscode": {"version":"0.2.0","changed":"2027-01-02","code":"734da01ad21b"},
   "vscodebridge": {"version":"0.1.0","changed":"2027-01-02","code":"f28d806ccf63"},

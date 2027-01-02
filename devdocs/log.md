@@ -2230,3 +2230,6 @@ Not followed: "It should do what other launchers do, and more" stays (owner, bef
 
 ## [2027-01-02] decision | A rewritten text is a suggestion first
 The owner asked for it. The launcher stays open while the model writes, shows the whole answer in rows, and return pastes it. "Copy Instead" copies it, and escape stops the model and changes nothing. It is the question of `quickOpen.input` with options that come later, so the kernel stays as it is. A list that opened only with the answer would take the keyboard from someone who types by then.
+
+## [2027-01-02] decision | Dictated text can be confirmed in the launcher
+The owner asked for it, as a setting: `voice.confirm`, off at first. The text stands in the launcher's field, where it can be changed, and return pastes it. For this `quickOpen.input` takes `value`, the name VS Code has for the text of an input box at first. It changes nothing for a plugin that does not give it.
