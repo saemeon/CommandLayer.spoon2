@@ -162,6 +162,13 @@ describe("units", () => {
         await wait()
         await made.pick("8.04672 km")
         assert.deepEqual(made.calls[0], ["system.copy", { text: "8.04672 km" }])
+        // Where the Mac's region writes the currency first.
+        made.host.answers = () => ({ stdout: "CHF 16.6356\n" })
+        await made.open()
+        await made.host.type("20 usd to chf")
+        await wait()
+        assert.ok(made.host.labels().includes("CHF 16.6356"))
+        made.host.answers = () => ({ stdout: "5 foo\n warning" })
         await made.open()
         await made.host.type("5 foo to bar")
         await wait()

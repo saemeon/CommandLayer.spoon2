@@ -10,7 +10,7 @@
 const fs = require("node:fs")
 const os = require("node:os")
 const path = require("node:path")
-const { execFileSync } = require("node:child_process")
+const { execFileSync, spawn, spawnSync } = require("node:child_process")
 
 const LONGEST = 60_000
 
@@ -19,6 +19,61 @@ const FILES = {
     "fruit/apples.txt": "one line\na red apple\n",
     "fruit/späte Äpfel.txt": "Boskoop, an apple for the winter\n",
     "stones.txt": "granite\n",
+    "data.csv": "name,height\nAnna,170\nBen,182\n",
+    "two pages.pdf": pdfOf("first page", "second page"),
+}
+
+/** A PDF with a line of text on each page. */
+function pdfOf(...lines) {
+    const page = (index) => 4 + 2 * index
+    const objects = [
+        "<< /Type /Catalog /Pages 2 0 R >>",
+        `<< /Type /Pages /Count ${lines.length} /Kids [${lines.map((_, index) => `${page(index)} 0 R`).join(" ")}] >>`,
+        "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+        ...lines.flatMap((line, index) => {
+            // Spaces after the text, so that there is something to pack.
+            const drawn = `BT /F1 24 Tf 72 700 Td (${line}) Tj ET${" ".repeat(5000)}`
+            return [
+                `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents ${page(index) + 1} 0 R >>`,
+                `<< /Length ${drawn.length} >>\nstream\n${drawn}\nendstream`,
+            ]
+        }),
+    ]
+    let text = "%PDF-1.4\n"
+    const places = objects.map((object, index) => {
+        const place = text.length
+        text += `${index + 1} 0 obj\n${object}\nendobj\n`
+        return place
+    })
+    const end = text.length
+    text += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${places.map((place) => `${String(place).padStart(10, "0")} 00000 n \n`).join("")}`
+    return `${text}trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${end}\n%%EOF\n`
+}
+
+/** A repository with a branch that is only on its remote, which is a folder too. */
+function makeRepository(folder) {
+    const git = (...args) => execFileSync("git", ["-C", folder, "-c", "user.name=Test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", ...args], { stdio: "ignore" })
+    fs.mkdirSync(folder, { recursive: true })
+    execFileSync("git", ["init", "--quiet", "--bare", `${folder}.remote`])
+    git("init", "--quiet", "--initial-branch=main")
+    git("config", "user.name", "Test")
+    git("config", "user.email", "test@example.com")
+    git("commit", "--quiet", "--allow-empty", "-m", "first")
+    git("remote", "add", "origin", `${folder}.remote`)
+    git("switch", "--quiet", "-c", "feature")
+    fs.writeFileSync(path.join(folder, "feature.txt"), "from the remote\n")
+    git("add", ".")
+    git("commit", "--quiet", "-m", "second")
+    git("push", "--quiet", "origin", "main", "feature")
+    git("switch", "--quiet", "main")
+    git("branch", "--quiet", "-D", "feature")
+}
+
+/** A picture and a video of a second, drawn by ffmpeg. Without it, the checks that need them are skipped. */
+function makePictures(folder) {
+    const draw = (...args) => spawnSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "testsrc=duration=1:size=640x360:rate=12", ...args], { stdio: "ignore" })
+    draw("-frames:v", "1", path.join(folder, "picture.png"))
+    draw("-c:v", "libx264", "-crf", "1", "-pix_fmt", "yuv420p", path.join(folder, "film.mp4"))
 }
 
 // Hammerspoon keeps the files that it has loaded by their path, so each run gets a new folder.
@@ -30,6 +85,10 @@ for (const [name, text] of Object.entries(FILES)) {
     fs.mkdirSync(path.dirname(file), { recursive: true })
     fs.writeFileSync(file, text)
 }
+makeRepository(path.join(dir, "files/repository"))
+makePictures(path.join(dir, "files"))
+// A program that listens on a port, for a check to find and to quit. It ends by itself after the run.
+const listener = spawn(process.execPath, ["-e", `require("node:http").createServer().listen(0, "127.0.0.1", function () { require("node:fs").writeFileSync(${JSON.stringify(path.join(dir, "port.json"))}, String(this.address().port)) })`], { stdio: "ignore" })
 fs.writeFileSync(path.join(dir, "only.json"), JSON.stringify(process.argv[2] ?? ""))
 
 const result = path.join(dir, "result.json")
@@ -44,12 +103,14 @@ const timer = setInterval(() => {
         console.error("No result. Is Hammerspoon 2 running, and was its config reloaded meanwhile? Its console says more.")
         process.exitCode = 1
     }
+    listener.kill()
     fs.rmSync(dir, { recursive: true })
 }, 100)
 
 function report(checks) {
-    for (const { name, ms, error } of checks) console.log(error ? `FAIL  ${name}\n      ${error}` : `ok    ${name} (${ms} ms)`)
+    for (const { name, ms, error, skipped } of checks) console.log(error ? `FAIL  ${name}\n      ${error}` : skipped ? `skip  ${name}: ${skipped}` : `ok    ${name} (${ms} ms)`)
     const failed = checks.filter(({ error }) => error).length
-    console.log(`${checks.length - failed} passed, ${failed} failed`)
+    const skipped = checks.filter((each) => each.skipped).length
+    console.log(`${checks.length - failed - skipped} passed, ${failed} failed, ${skipped} skipped`)
     if (failed || !checks.length) process.exitCode = 1
 }

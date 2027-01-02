@@ -1,6 +1,10 @@
 /**
  * Type `5 miles to km` or `20 usd to chf`, and the result is a row. "Update Exchange Rates" gets the rates of today.
  *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): Shows a converted currency also where the Mac's region writes its name first, as in `CHF 16.64`.
+ *
  * ## For keys and plugins of your own
  *
  * - Kinds of rows: `number`.
@@ -16,6 +20,9 @@
 const NUMBER = String.raw`-?\d[\d.,]*`
 const UNIT = String.raw`[a-zµ°€$£¥]+[23]?(?:/[a-z]+[23]?)?`
 const CONVERSION = new RegExp(`^(?:(${NUMBER})\\s*(${UNIT})|([€$£¥])\\s*(${NUMBER}))\\s+(?:to|in|into|as)\\s+(${UNIT})$`, "i")
+
+// Where the Mac's region writes the currency first, qalc says "CHF 16.64".
+const ANSWER = /^(?:≈|approx\.)?\s*[-−]?\s*(?:[€$£¥]|[A-Z]{3}\s)?\s*[-−]?[\d.,]/
 
 // Currency codes are upper case to qalc, and these are typed in lower case.
 const CURRENCIES = "usd eur gbp chf jpy cad aud nzd sek nok dkk pln czk huf ron try inr cny hkd sgd krw brl mxn zar thb idr ils php myr isk btc".split(" ")
@@ -38,12 +45,12 @@ function plugin(cl) {
         const { code, stdout, stderr } = await cl.exec("qalc", ["-t", "-m", "1000", conversion], { signal })
         const result = stdout.trim()
         // What it does not know it repeats, or complains about.
-        if (signal?.aborted || code !== 0 || stderr.trim() || result.includes("\n") || !/^(?:≈|approx\.)?\s*[-−€$£¥]?\s*[\d.,]/.test(result)) return []
+        if (signal?.aborted || code !== 0 || stderr.trim() || result.includes("\n") || !ANSWER.test(result)) return []
         return [{ kind: "number", id: result, label: result, description: `${conversion} =`, icon: { symbol: "ruler" }, command: "system.copy", args: { text: result } }]
     }
 
     return {
-        name: "units", displayName: "Units and Currencies", version: "0.1.0",
+        name: "units", displayName: "Units and Currencies", version: "0.1.1",
         description: "Converts what you type in the launcher, such as 5 miles to km or 20 usd to chf. Pick the row to copy the result. The command line tool qalc works it out on this Mac, with the exchange rates of its last update.",
         categories: ["Answers and Dates"],
         privacy: "Nothing but a request for the exchange rates when you update them.",
