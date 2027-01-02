@@ -15,7 +15,7 @@ function launcher({ selection } = {}) {
         sources: { others: { mode: "list", pickers: ["found"], rows: () => [...there].map((path) => ({ kind: path.includes(".") ? "file" : "folder", id: path, path, label: path.split("/").pop(), command: "files.open" })) } },
         pickers: [{ name: "found", prefix: "found " }],
     })
-    const made = setup([...["workbench", "apps"].map(plugin), others, plugin("collection"), (cl) => ({ ...plugin("files")(cl), context: {} })], { services: {
+    const made = setup([...["workbench", "apps", "system"].map(plugin), others, plugin("collection"), (cl) => ({ ...plugin("files")(cl), context: {} })], { services: {
         home: "/me", expand: (path) => path.replace(/^~/, "/me"), fs: { exists: (path) => there.has(path), isDirectory: (path) => there.has(path) && !path.includes("."), list: () => [] },
         applications: { running: () => [], frontmost: () => ({ id: "x", name: "X" }) }, clipboard: { writeFiles: (paths) => { copied.push(paths); return true } },
     } })

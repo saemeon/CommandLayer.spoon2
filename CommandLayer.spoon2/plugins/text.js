@@ -13,6 +13,10 @@
  * type case
  * ```
  *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): "Copied" comes from the plugin System, as everywhere.
+ *
  * ## For keys and plugins of your own
  *
  * - Context keys: `jqInstalled`, `pandocInstalled`.
@@ -100,7 +104,6 @@ function plugin(cl) {
     async function give(item, text) {
         if (item?.id === "selectedText") return cl.executeCommand("system.paste", { text })
         await cl.executeCommand("system.copy", { text })
-        cl.alert("Copied")
         return undefined
     }
 
@@ -186,7 +189,7 @@ function plugin(cl) {
     }
 
     return {
-        name: "text", displayName: "Text", version: "0.1.0",
+        name: "text", displayName: "Text", version: "0.1.1",
         description: "Changes the selected or copied text: upper and lower case, JSON (with jq), Base64 and web addresses. Pastes a copy without its formatting, or as Markdown (with pandoc). Counts words, and makes hashes, UUIDs and passwords.",
         categories: ["Text"],
         permissions: { "Control of Other Apps": "to read the selected text and to paste" },

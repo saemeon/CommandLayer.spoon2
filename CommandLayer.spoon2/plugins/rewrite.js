@@ -35,6 +35,7 @@
  *
  * ## Changelog
  *
+ * - 0.3.1 (2027-01-02): "Copied" comes from the plugin System, as everywhere.
  * - 0.3.0 (2027-01-02): `Don't Ask Again`, or `"rewrite.confirm": false`, replaces the selection at once.
  * - 0.2.0 (2027-01-02): The launcher shows the suggestion first, and return accepts it. It replaced the selection at once before.
  *
@@ -187,7 +188,7 @@ function plugin(cl) {
         // Pasted over another selection, it would replace the wrong text.
         if (isSelection && choice !== COPY && cl.host.selection.read() === text) return cl.executeCommand("system.paste", { text: answer })
         await cl.executeCommand("system.copy", { text: answer })
-        cl.alert(isSelection && choice !== COPY ? "Copied, not pasted: the selection is another one now" : "Copied")
+        if (isSelection && choice !== COPY) cl.alert("Copied, not pasted: the selection is another one now")
         return undefined
     }
 
@@ -195,7 +196,7 @@ function plugin(cl) {
     const rows = () => promptRows().map((row) => ({ ...row, description: "Changes the selected text", keywords: ["rewrite", "proofread"], when: "rewriteModel", command: "rewrite.text", args: { prompt: row.id } }))
 
     return {
-        name: "rewrite", displayName: "Rewrite", version: "0.3.0",
+        name: "rewrite", displayName: "Rewrite", version: "0.3.1",
         description: "Corrects, improves or shortens the selected text, up to 2,000 characters. Shows the suggestion first, and return puts it in place. Undo in the app brings the old text back. No text leaves this Mac.",
         categories: ["Text", "AI"],
         permissions: { "Control of Other Apps": "to read the selected text and to paste the result" },

@@ -19,7 +19,7 @@ describe("my IP", () => {
         const made = launcher()
         assert.deepEqual(made.problems, [])
         await made.kernel.executeCommand("myip.copyLocal")
-        assert.deepEqual([made.copied, made.host.alerts, made.asked().length], [["192.0.2.7"], ["192.0.2.7\n(local address, copied)"], 0])
+        assert.deepEqual([made.copied, made.host.alerts, made.asked().length], [["192.0.2.7"], ["Copied", "192.0.2.7\n(local address, copied)"], 0])
     })
 
     it("asks the website for the public address only once the command is picked", async () => {

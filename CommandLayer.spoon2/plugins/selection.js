@@ -23,6 +23,10 @@
  * "selection.appendSeparator": "\n\n---\n\n"
  * ```
  *
+ * ## Changelog
+ *
+ * - 0.1.1 (2027-01-02): "Copied" comes from the plugin System, as everywhere.
+ *
  * ## For keys and plugins of your own
  *
  * - Kinds of rows: `text` (with `text`).
@@ -79,12 +83,12 @@ module.exports = (cl) => {
         if (REFUSALS[copied.kind]) { cl.alert(REFUSALS[copied.kind]); return undefined }
         const text = copied.kind === "text" ? copied.text + cl.setting("appendSeparator") + item.text : item.text
         await cl.executeCommand("system.copy", { text })
-        cl.alert(copied.kind === "text" ? "Added to the clipboard" : "Copied")
+        if (copied.kind === "text") cl.alert("Added to the clipboard")
         return undefined
     }
 
     return {
-        name: "selection", displayName: "Selected Text", version: "0.1.0",
+        name: "selection", displayName: "Selected Text", version: "0.1.1",
         description: "Uses the text that is selected in any app: looks it up, searches the web for it, copies it or adds it to what you copied. Look Up opens the Dictionary app.",
         categories: ["Text"],
         permissions: { "Control of Other Apps": "to read the selected text" },

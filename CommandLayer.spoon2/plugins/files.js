@@ -65,6 +65,7 @@
  *
  * ## Changelog
  *
+ * - 0.2.3 (2027-01-02): Copying says "Copied".
  * - 0.2.2 (2027-01-02): When Spotlight cannot search, a row says why.
  * - 0.2.1 (2027-01-02): Rename replaces no other file whose name differs in its capitals only.
  * - 0.2.0 (2027-01-02): `tab` completes a path.
@@ -501,7 +502,7 @@ function plugin(cl) {
     const command = (id, title, run, takes = targets) => ({ id: `files.${id}`, title, category: "File", icon: { symbol: SYMBOLS[id] ?? "doc" }, args: { target: takes }, run: ({ target: items }) => run(items) })
 
     return {
-        name: "files", displayName: "Files", version: "0.2.2",
+        name: "files", displayName: "Files", version: "0.2.3",
         description: "Finds files and folders by name with Spotlight, and lists recent files and downloads. Opens, copies, moves, renames or compresses one. Makes new folders and files, also from templates.",
         categories: ["Files and Folders"],
         permissions: { Automation: "of Finder, for the files selected there" },
@@ -527,7 +528,7 @@ function plugin(cl) {
                 run: ({ target: item }) => cl.executeCommand("terminal.open", { target: item.kind === "file" ? parentOf(item.path) : item.path }),
             },
             command("revealInFinder", "Reveal in Finder", (items) => cl.executeCommand("system.reveal", { target: pathsOf(items) }), readTargets),
-            command("copy", "Copy", (items) => { if (!cl.host.clipboard.writeFiles(pathsOf(items))) cl.alert(`Could not copy ${pathsOf(items).map(nameOf).join(", ")}`) }, readTargets),
+            command("copy", "Copy", (items) => cl.executeCommand("system.copy", { paths: pathsOf(items) }), readTargets),
             { ...command("quickLook", "Quick Look", showQuickLook, readTargets), keywords: ["preview", "show"] },
             {
                 ...command("rename", "Rename…", undefined), run: rename,
