@@ -175,6 +175,7 @@ const CARD_STYLE = `
 .find { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0; }
 .find input { font: inherit; padding: 10px 14px; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); border-radius: 10px; background: transparent; color: inherit; }
 .find button { font: inherit; font-size: .85em; padding: 4px 12px; border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: 99px; background: transparent; color: inherit; cursor: pointer; }
+.find select { font: inherit; font-size: .9em; padding: 0 10px; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); border-radius: 10px; background: var(--bg, Canvas); color: inherit; }
 .find button[aria-pressed=true] { background: color-mix(in srgb, currentColor 16%, transparent); }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
 .card { display: flex; flex-direction: column; gap: 8px; padding: 16px; border: 1px solid color-mix(in srgb, currentColor 16%, transparent); border-radius: 12px; color: inherit; text-decoration: none; }
@@ -275,7 +276,7 @@ function extensions(community) {
     return cards({ topics, groups, rest: others.length - joining.length })
 }
 
-// A card for each, with a search, a button for each kind and one for each topic. Without JavaScript every card is there.
+// A card for each, with a search and a menu of the kinds and the topics. Without JavaScript every card is there.
 function cards({ topics, groups, rest }) {
     // A number of commands is the sign of the command key and the number. A pointer on it shows the words.
     const short = (fact) => /^\d+ commands?$/.test(fact) ? `<abbr title="${fact}">⌘ ${parseInt(fact)}</abbr>` : /^changed /.test(fact) ? `<time>${escape(fact)}</time>` : escape(fact)
@@ -285,20 +286,23 @@ function cards({ topics, groups, rest }) {
         const words = [title, text, ...categories, ...commands, ...facts].join(" ").toLowerCase()
         return `<a class="card" href="${escape(href)}"${isOutside ? ' target="_blank" rel="noopener"' : ""} data-kind="${KINDS[each.isSpoon ? 1 : 0]}" data-topics="${escape(categories.join("|"))}" data-words="${escape(words)}"><strong><i style="--hue: ${topics.indexOf(categories[0]) * 30}" aria-hidden="true">${escape(title[0].toUpperCase())}</i>${escape(title)}${stars ? `<em title="Stars of its repository on GitHub">★ ${stars}</em>` : ""}</strong><span>${escape(text)}</span>${added ? `<small class="adds"><b>Adds</b> ${escape(added)}</small>` : ""}<small>${facts.map(short).join(" · ")}</small></a>`
     }
-    const buttons = (group, names) => `<div role="group" aria-label="${group}" data-group="${group.toLowerCase()}">
-${["All", ...names].map((name, index) => `<button type="button"${index ? ` id="${escape(anchor(name))}"` : ""} aria-pressed="${index === 0}">${escape(name)}</button>`).join("\n")}
-</div>`
+    const options = (group, names) => `<optgroup label="${group}">
+${names.map((name) => `<option id="${escape(anchor(name))}">${escape(name)}</option>`).join("\n")}
+</optgroup>`
     return `<h1>Extensions</h1>
 <p>Everything in the launcher comes from an extension. A <strong>plugin</strong> is built in, and you switch it on or off. A <strong>Spoon</strong> is a program of its own for Hammerspoon: <a href="extensions-spoons.html#load-a-spoon">load it in your <code>init.js</code></a>, and the launcher shows what it adds.</p>
 <p>The Spoons by others come from the list <a href="https://github.com/hugoh/awesome-hs2">awesome-hs2</a>${rest ? `, which has ${rest} more that add nothing to the launcher by themselves` : ""}. Nobody here has reviewed them, and a Spoon can do all that Hammerspoon can. So read its code first.</p>
 <div class="find" hidden>
 <input type="search" placeholder="Search extensions and their commands… (press /)" aria-label="Search extensions">
+<select aria-label="Show">
+<option>All extensions</option>
+${options("Kind", KINDS)}
+${options("Category", topics)}
+</select>
 <div class="view" role="group" aria-label="View">
 <button type="button" data-view="cards" aria-pressed="true">Cards</button>
 <button type="button" data-view="list" aria-pressed="false">List</button>
 </div>
-${buttons("Kind", KINDS)}
-${buttons("Topic", topics)}
 </div>
 <p class="none" hidden>No extension matches. <a href="write-plugin.html">Write one</a>.</p>
 ${Object.entries(groups).filter(([, all]) => all.length).map(([title, all]) => `<section>
@@ -309,15 +313,12 @@ ${all.map(card).join("\n")}
 </section>`).join("\n")}
 <script>
 const find = document.querySelector(".find"), field = find.querySelector("input"), all = [...document.querySelectorAll(".card")]
-const groups = [...find.querySelectorAll("[data-group]")].map((group) => [...group.querySelectorAll("button")])
-// The button that is chosen in each group; the first one is All.
-const chosen = groups.map(([first]) => first)
-const fits = (index, values) => chosen[index] === groups[index][0] || values.includes(chosen[index].textContent)
+// The first choice of the menu is all of them.
+const menu = find.querySelector("select")
 function show() {
     const words = field.value.toLowerCase().split(/\\s+/).filter(Boolean)
-    for (const card of all) card.hidden = !(fits(0, [card.dataset.kind]) && fits(1, card.dataset.topics.split("|")) && words.every((word) => card.dataset.words.includes(word)))
+    for (const card of all) card.hidden = !((menu.selectedIndex === 0 || [card.dataset.kind, ...card.dataset.topics.split("|")].includes(menu.value)) && words.every((word) => card.dataset.words.includes(word)))
     for (const section of document.querySelectorAll("main section")) section.hidden = [...section.querySelectorAll(".card")].every((card) => card.hidden)
-    groups.forEach((buttons, index) => buttons.forEach((button) => button.setAttribute("aria-pressed", String(button === chosen[index]))))
     document.querySelector(".none").hidden = all.some((card) => !card.hidden)
 }
 // The list has every extension in one place, in the order of the names. The cards go back to their sections.
@@ -335,13 +336,12 @@ function view(name) {
 }
 views.forEach((button) => button.addEventListener("click", () => { view(button.dataset.view); try { localStorage.setItem("extensions.view", button.dataset.view) } catch {} }))
 // A link to a kind or a topic opens it. A topic has the name of its heading in the Markdown.
-function open() { groups.forEach((buttons, index) => { chosen[index] = buttons.find((button) => button.id && button.id === location.hash.slice(1)) ?? buttons[0] }); show() }
-groups.forEach((buttons, index) => buttons.forEach((button) => button.addEventListener("click", () => {
-    chosen[index] = button
-    const named = chosen.filter((each) => each.id)
-    history.replaceState(null, "", named.length === 1 ? "#" + named[0].id : location.pathname)
+function open() { menu.selectedIndex = Math.max(0, [...menu.options].findIndex((option) => option.id && option.id === location.hash.slice(1))); show() }
+menu.addEventListener("change", () => {
+    const { id } = menu.selectedOptions[0]
+    history.replaceState(null, "", id ? "#" + id : location.pathname)
     show()
-})))
+})
 field.addEventListener("input", show)
 addEventListener("hashchange", open)
 addEventListener("keydown", (event) => { if (document.activeElement !== field && (event.key === "/" || (event.key === "k" && event.metaKey))) { event.preventDefault(); field.focus() } })

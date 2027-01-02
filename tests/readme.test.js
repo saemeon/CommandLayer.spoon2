@@ -325,6 +325,9 @@ describe("the documentation", () => {
         assert.match(start, /<small>Built in · v[\d.]+ · <time>changed [\d-]+<\/time> · <abbr title="\d+ commands">⌘ \d+<\/abbr>/)
         // The cards can also be a list, which their script makes.
         assert.match(files["extensions.html"], /data-view="cards" aria-pressed="true">Cards<[\s\S]*data-view="list" aria-pressed="false">List</)
+        // One menu has the kinds and the topics, and a link to one of them opens it.
+        assert.equal([...files["extensions.html"].matchAll(/<select/g)].length, 1)
+        assert.match(files["extensions.html"], /<option id="spoons">Spoons<\/option>/)
         for (const id of ["spoons", "built-in", "work-with-others"]) assert.ok(files["extensions.html"].includes(`id="${id}"`), id)
         assert.ok(files["llms.txt"].split(/\s+/).length < 420)
         assert.ok(!files["index.html"].includes("flowchart"))
