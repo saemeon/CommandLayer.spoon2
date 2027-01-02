@@ -14,7 +14,7 @@
  * 2. Pick "Install to Workspace" and allow it. Some workspaces ask an admin first.
  * 3. Copy the "User OAuth Token" under "OAuth & Permissions". It begins with `xoxp-`.
  *
- * Enter it with "Set Token…". It is kept in the [Keychain](../configure/settings.md#keys-and-tokens).
+ * Enter it with `Set Token…`. It is kept in the [Keychain](../configure/settings.md#keys-and-tokens).
  *
  * ## Use it
  *
@@ -25,7 +25,7 @@
  * ## For keys and plugins of your own
  *
  * - Kinds of rows: `slackChat` (with `type`, `team`), `slackMessage` (with `url`).
- * - `slack.open` with `{ chat }`, `slack.openMessage` and `slack.copyLink` with `{ message }`; the sources `slack.chats` and `slack.messages`; off as shipped. Read only.
+ * - `slack.open` with `{ chat }`, `slack.openMessage` and `slack.copyLink` with `{ message }`; the sources `slack.chats` and `slack.messages`. Read only.
  */
 
 // Slack through its Web API (https://docs.slack.dev/apis/web-api/): your channels, the people, and a

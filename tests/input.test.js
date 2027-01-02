@@ -179,7 +179,7 @@ describe("the compact launcher", () => {
         assert.deepEqual(labels(view), [])
     })
 
-    it("still shows a list that is opened itself, and is off at first", async () => {
+    it("still shows a list that is opened itself, and is off by default", async () => {
         const other = launcher({ "quickOpen.compact": true })
         await other.open({ picker: "things" })
         assert.deepEqual(labels(other.view), ["Alpha", "Beta", "Gamma"])

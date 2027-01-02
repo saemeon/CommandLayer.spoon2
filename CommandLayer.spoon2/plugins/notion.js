@@ -10,9 +10,9 @@
  *
  * Make a connection at [app.notion.com/developers/connections](https://app.notion.com/developers/connections), with "API token" as its authentication method. Its token is on the tab Configuration. Then choose under "Content access" which pages it may see: it finds no others. Only an owner of the workspace can make a connection.
  *
- * Enter it with "Set Token…". It is kept in the [Keychain](../configure/settings.md#keys-and-tokens).
+ * Enter it with `Set Token…`. It is kept in the [Keychain](../configure/settings.md#keys-and-tokens).
  *
- * ## Use it
+ * ## Find and open pages
  *
  * - **Notion** with a text finds pages and databases by title. Without a text it lists what was edited last. Pick one to open it.
  * - A new page takes a while until Notion's search finds it.
@@ -22,7 +22,7 @@
  * ## For keys and plugins of your own
  *
  * - Kinds of rows: `notionPage` (with `url`).
- * - `notion.open` with `{ page }`; the source `notion.pages`, a search; off as shipped. Read only, through `lib/account.js`.
+ * - `notion.open` with `{ page }`; the source `notion.pages`, a search. Read only, through `lib/account.js`.
  */
 
 // Notion through its API, version 2026-12-01 (https://developers.notion.com/reference/post-search):

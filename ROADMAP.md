@@ -133,8 +133,8 @@ done when: the README and the documentation describe the launcher as it is now, 
 done when: each check of "See it on screen" and of the plugins that a script can do is in `tests/app/` or a Node test, and ticked or taken out there
 The helpers and 62 checks are built (`npm run test:app`, `docs/write/reference.md`, "Tests"), and the open checks are sorted. What a
 script or a Node test shows is out of the lists below. The rest needs a person: a device, an account, a voice, a question of
-macOS, or an eye. `npm run test:keys` has 26 checks with real keys in TextEdit; "Copy Hash" has run only without keys so far.
-- [ ] a way to start the checks without `hs2`, which goes off when the launcher is finished
+macOS, or an eye. `npm run test:keys` has 28 checks with real keys in TextEdit, all seen passing on 2027-01-02.
+- [x] a way to start the checks without `hs2`, which goes off when the launcher is finished
 
 #### New Terminal in VS Code does nothing
 done when: New Terminal, picked with VS Code in front, opens a terminal (owner)
@@ -299,7 +299,7 @@ Files, PDFs and links to commands (2027-01-01):
 - [ ] Split into Pages, Extract Text and Make Smaller, on PDFs selected in Finder, also on the Desktop
 - [ ] with `"filedialog.enabled": true`: Go to Folder in Dialog in an Open and a Save dialog, as a window and as a sheet, also in TextEdit
 - [ ] with URL Handler on: Copy Link on a command, its question is readable in full, and the copied link runs the command with its arguments
-- [ ] Configure Command with the settings window closed and open: the row is visible, with the cursor in "New key"; Configure Plugin on a command and on a list
+- [ ] Configure Command with the settings window closed and open: the row is visible, with the cursor in "New key"; Configure Extension on a command and on a list
 
 Rewriting, translating and small text tools (2027-01-01):
 - [ ] Fix Spelling and Grammar in Mail and a browser field: the suggestion is easy to read, return replaces the selection, and `cmd+z` brings the old text back

@@ -1,5 +1,5 @@
 /**
- * Type `5 miles to km` or `20 usd to chf`, and the result is a row. "Update Exchange Rates" gets the rates of today.
+ * Type `5 miles to km` or `20 usd to chf`, and the result is a row. `Update Exchange Rates` gets the rates of today.
  *
  * ```launcher
  * # A length in another unit

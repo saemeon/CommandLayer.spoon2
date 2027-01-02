@@ -279,7 +279,6 @@ describe("maccy's history", () => {
         const cases = [
             [{ installed: false }, "Maccy is not installed"],
             [{ answer: { code: 3 } }, "Maccy has no history yet"],
-            [{ answer: { code: 1, stderr: "stat: Operation not permitted" } }, "macOS does not let Hammerspoon 2 read Maccy's history"],
             [{ answer: { code: 1, stderr: "Error: in prepare, no such column: i.ZPIN" } }, "This version of Maccy keeps its history in another form"],
             [{ answer: { code: 1, stderr: SECRET } }, "Maccy's history could not be read"],
             [{ answer: { stdout: SECRET } }, "Maccy's history could not be read"],
@@ -287,20 +286,20 @@ describe("maccy's history", () => {
         for (const [options, label] of cases) {
             const made = withHistory(options)
             await made.open()
-            assert.deepEqual(made.host.view.rows.map((row) => [row.label, row.enabled]), [[label, label.startsWith("macOS")]])
+            assert.deepEqual(made.host.view.rows.map((row) => [row.label, row.enabled]), [[label, false]])
             assert.ok(made.host.view.rows[0].description)
             assert.deepEqual(made.host.logs, [])
         }
     })
 
-    it("offers the restart after which macOS asks again", async () => {
-        const made = withHistory({ answer: { code: 1, stderr: "stat: Operation not permitted" }, plugins: ["hammerspoon"] })
+    it("offers Maccy's own window and Full Disk Access when macOS refuses the history", async () => {
+        const made = withHistory({ answer: { code: 1, stderr: "stat: Operation not permitted" } })
         await made.open()
-        made.host.pick(0)
-        for (let i = 0; i < 6; i++) await tick()
-        assert.equal(made.host.view.placeholder, "Restart Hammerspoon?")
+        assert.deepEqual(made.host.view.rows.map(({ label, enabled }) => [label, enabled]), [["Open Maccy's Own Window", true], ["macOS does not let Hammerspoon 2 read Maccy's history", true]])
+        await made.host.pick(0)
+        await made.settle()
+        assert.ok(made.host.execs.some(({ args }) => args.includes("/Applications/Maccy.app")))
     })
-
     it("names a file that Finder gave by number from Maccy's title", () => {
         const { pathsOf } = plugin("maccy")
         const number = "file:///.file/id=6571367.51154700"
@@ -389,7 +388,7 @@ describe("maccy's database", { skip: noTools }, () => {
         const closed = onDatabase(t)
         execFileSync("/usr/bin/sqlite3", [closed.file, TABLES])
         fs.chmodSync(closed.file, 0)
-        assert.deepEqual(await closed.list(), ["macOS does not let Hammerspoon 2 read Maccy's history"])
+        assert.deepEqual(await closed.list(), ["Open Maccy's Own Window", "macOS does not let Hammerspoon 2 read Maccy's history"])
     })
 })
 

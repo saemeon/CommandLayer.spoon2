@@ -20,7 +20,7 @@
  * ## For keys and plugins of your own
  *
  * - Kinds of rows: `number`.
- * - The answer as a row while you type.
+ * - The source `dates.answer`, in the first list.
  */
 
 // Dates and times typed into the launcher, answered as one row that can be copied. JavaScript's own

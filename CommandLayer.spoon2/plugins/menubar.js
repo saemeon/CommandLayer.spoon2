@@ -1,5 +1,5 @@
 /**
- * An item in the menu bar opens the launcher, its settings and your files, shows problems and reloads. Its sign changes when one of your files has a mistake. `"menubar.enabled": false` removes it; `menubar.commands` sets its entries: a command's id, `{ "command", "title", "args" }`, or `"-"` for a line.
+ * An item in the menu bar opens the launcher, its settings and your files, shows problems and reloads. Its icon changes when one of your files has a mistake. `"menubar.enabled": false` removes the item. `menubar.commands` sets its entries: the id of a command, `{ "command", "title", "args" }`, or `"-"` for a line.
  *
  * ## For keys and plugins of your own
  *

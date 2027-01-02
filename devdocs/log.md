@@ -2277,6 +2277,27 @@ Owner: "Yes, build command 1 to command 9 to pick a row", and "the real raycast 
 - `quickOpen.showRowKeys` draws them, and is off at first: they would hide the keys of commands. Like Alfred has it on.
 - The view has `footer(index)`. RichChooser draws it in the layouts that have a footer, `standard` and `compact`. Its keys go there as one sign, `⌘K`, since RichChooser takes `⌘` and `K` as a key of its own, which the launcher has already.
 
+## [2027-01-02] finding | A restart does not make macOS ask for data from other apps
+Hammerspoon 2 was started again, and macOS refused Maccy's history at once: `open` says "Operation not permitted", and no question and no request shows in the log of the permissions. So the list offers Maccy's own window, and the page Full Disk Access for who wants that. The restart itself opened the app too early: the host runs each program below a shell of its own, so `$PPID` was that shell. It now waits for the process id of Hammerspoon 2.
+
+## [2027-01-02] decision | The documentation has a style guide (owner)
+`docs/write/style.md` says how we write: principles, kinds of pages, language, form, words and how to review. It is from the proposals of four models (Fable, Opus, Sonnet, Haiku), the guides of other projects (named at its end) and the owner's rules.
+- **Extension** is the word for both kinds, a plugin and a Spoon (owner).
+  The settings window has a section Extensions and `Configure Extension` too (owner). Ids and context keys keep `plugin`.
+- **Command on a row** in place of "action", also in the launcher: "Commands for Safari" (owner). Hammerspoon's own word for what a Spoon has in `bindings` stays "action".
+- **Titles of commands in code style**, as `Lock Screen`, not in quotes (owner).
+- **Lists are generated.** Only a choice is kept by hand, such as the four Spoons on the page Add extensions (owner).
+- **No ASD-STE100** for what we publish: it is for our own notes and answers (owner).
+
+## [2027-01-02] done | Four models reviewed all pages against the style guide
+Each read all pages, and a quarter of the texts of the plugins. About 160 findings, many of them the same; those that held against the code are corrected.
+- Missing, so that a reader got stuck: how to open and fill `settings.json` and `keybindings.json`, how to choose a theme, what an agent needs before an address works, how to update or remove the launcher, and a folder for the first example of a plugin.
+- Wrong: a key sequence without the Spoon KeyPanel, two links, `Window: Close`, and the code for `categories`.
+- Not followed: a page of its own for several Macs, and moving the rules of the core out of "How it works", which the owner has just placed.
+
+## [2027-01-02] done | The checks start without `hs2` too
+Where `hs2` does not answer, `npm run test:app` and `test:keys` give a line to paste into the console of Hammerspoon 2, and wait for the result. So nothing else needs control over Hammerspoon for them.
+
 ## [2027-01-02] done | The window: a hint line in every layout, the right arrow, space, and Tab's completion (0.173.0)
 Owner: "do all of the ideas".
 - `richchooser.footer` puts the line into layouts without one, such as `large`. On by default; Like Alfred and Like Spotlight have it off.

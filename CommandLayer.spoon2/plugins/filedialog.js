@@ -1,12 +1,12 @@
 /**
- * Experimental, and off at first: switch on the plugin Open and Save Dialogs, or set `"filedialog.enabled": true`.
+ * Experimental, and off by default: switch on the plugin Open and Save Dialogs, or set `"filedialog.enabled": true`.
  *
- * With such a dialog in front, open the launcher, find a folder, press `cmd+k` and pick "Go to Folder in Dialog…". The launcher opens macOS's own field for a folder (`shift+cmd+G`), types the path and presses return. It presses return only when that field holds your folder. Otherwise it stops and says so, and nothing is opened or saved. An app with a dialog of its own, not that of macOS, does not work.
+ * With such a dialog in front, open the launcher, find a folder, press `cmd+k` and pick `Go to Folder in Dialog…`. The launcher opens macOS's own field for a folder (`cmd+shift+g`), types the path and presses return. It presses return only when that field holds your folder. Otherwise it stops and says so, and nothing is opened or saved. An app with a dialog of its own, not that of macOS, does not work.
  *
  * ## For keys and plugins of your own
  *
  * - Context keys: `hasFileDialog`.
- * - `filedialog.goTo` with `{ folder }` (an item or a path); off as shipped and not proved on screen.
+ * - `filedialog.goTo` with `{ folder }` (an item or a path). It is not yet checked on a real dialog.
  */
 
 // Takes an Open or Save dialog to a folder, through macOS's own "Go to the folder" field (cmd+shift+g).

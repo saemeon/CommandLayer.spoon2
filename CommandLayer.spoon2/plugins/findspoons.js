@@ -1,5 +1,7 @@
 /**
- * **Find Spoons** lists the Spoons on GitHub that carry the topic [hammerspoon2-spoon](https://github.com/topics/hammerspoon2-spoon), with what each does, and marks those you have loaded. The project [awesome-hs2](https://github.com/hugoh/awesome-hs2) collects them twice a month, and the launcher reads its data. It goes by the name, so another Spoon of the same name is marked too. A pick opens the page of the Spoon. "Copy Line for init.js", under `cmd+k`, copies the line that installs and loads it, such as `hs.spoons.use("ColorPicker", { source: "treyg/hs2-spoons" })`.
+ * **Find Spoons** lists the Spoons for Hammerspoon 2 that are on GitHub, with what each one does. It marks those that you have loaded. `return` opens the page of a Spoon. `Copy Line for init.js`, under `cmd+k`, copies the line that loads it, such as `hs.spoons.use("ColorPicker", { source: "treyg/hs2-spoons" })`.
+ *
+ * The list has the Spoons with the topic [hammerspoon2-spoon](https://github.com/topics/hammerspoon2-spoon). The project [awesome-hs2](https://github.com/hugoh/awesome-hs2) collects them twice a month. The mark goes by the name, so another Spoon of the same name has it too.
  *
  * ```launcher
  * # The Spoons of the community, found by what they do

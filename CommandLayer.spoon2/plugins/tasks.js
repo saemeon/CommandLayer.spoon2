@@ -1,5 +1,5 @@
 /**
- * A task is a command that you write yourself. Your tasks are in the file `tasks.json`, beside `settings.json`: "Open User Tasks" makes it and opens it. The file has the form of [VS Code's](https://code.visualstudio.com/docs/debugtest/tasks), so a task from there works here.
+ * A task is a command that you write yourself. Your tasks are in the file `tasks.json`, beside `settings.json`: `Open User Tasks` makes it and opens it. The file has the form of [VS Code's](https://code.visualstudio.com/docs/debugtest/tasks), so a task from there works here.
  *
  * ```launcher
  * # Your own tasks are commands, here found by a word
@@ -21,7 +21,7 @@
  * }
  * ```
  *
- * **Each task is a command.** "Count Lines" has the id `tasks.countLines`, so it can have a key and an alias. A new label is a new id.
+ * **Each task is a command.** "Count Lines" has the id `tasks.countLines`, so it can have a key and an alias. If you change the label, the id changes too, and a key or an alias no longer finds the task.
  *
  * **A variable says what a task is for.** It is then offered with `cmd+k` on such a row, and with `cmd+.` for what is in front. Started from the first list or a key, it takes what is in front, or asks.
  *
@@ -42,19 +42,19 @@
  * |---|---|
  * | `shell` | A command line. `args` are quoted as in VS Code |
  * | `process` | A program, with `args` |
- * | `npm` | Nothing: `script` names a script of `package.json`. In your own file it needs `options.cwd`. The lock file says whether npm, pnpm, yarn or bun runs it |
+ * | `npm` | Not used. `script` names a script of `package.json`. In your own file it needs `options.cwd`. The lock file says whether npm, pnpm, yarn or bun runs it |
  * | `open` | An address or a file |
  * | `commandLayer` | The id of a command of the launcher. `args` is an object |
  *
  * `open` and `commandLayer` are additions of the launcher. VS Code does not know them, so they work in your own file only.
  *
- * **Where it runs.** A task runs in a terminal window. With `"presentation": { "reveal": "never" }` it runs in the background, and its last line is shown for a moment. With `"silent"` a window shows all it said when it fails. `"close": true` closes the terminal at the end, and `"panel": "new"` takes a new one.
+ * **Where it runs.** A task runs in a terminal window. With `"presentation": { "reveal": "never" }` it runs in the background, and its last line is shown for a moment. With `"reveal": "silent"` a window shows all it said when it fails. `"close": true` closes the terminal at the end, and `"panel": "new"` takes a new one.
  *
  * **Several in order.** `dependsOn` runs other tasks first: all together, or one after the other with `"dependsOrder": "sequence"`. One that fails stops the rest.
  *
- * **What cannot work.** VS Code's `${lineNumber}`, `${config:…}` and `${command:…}`, the task types of its extensions, and an input that is a password. Such a task is left out. `problemMatcher`, `runOptions` and the rest of `presentation` have no effect. "Show Problems" names each of them.
+ * **What cannot work.** VS Code's `${lineNumber}`, `${config:…}` and `${command:…}`, the task types of its extensions, and an input that is a password. Such a task is left out. `problemMatcher`, `runOptions` and the rest of `presentation` have no effect. `Show Problems` names each of them.
  *
- * "Add to the Right-Click Menu" adds an entry to the menus of other apps, which opens the list Context, with your tasks first.
+ * `Add to the Right-Click Menu` adds an entry to the menus of other apps, which opens the list Context, with your tasks first.
  *
  * ## In the settings window and in an editor
  *
@@ -62,10 +62,10 @@
  *
  * ## Tasks of a project
  *
- * "Run Project Task…", in the actions of a project, lists the tasks in its `.vscode/tasks.json`. The first time, it asks whether you trust the file, and again when the file has changed.
+ * `Run Project Task…`, among the commands on a project, lists the tasks in its `.vscode/tasks.json`. The first time, it asks whether you trust the file, and again when the file has changed.
  *
- * - "Run Project Task on File…" is offered on a file, when its project has tasks. It lists those with `${file}` or another variable of a file.
- * - "Run Build Task…" and "Run Test Task…" run the default task of that `group`.
+ * - `Run Project Task on File…` is offered on a file, when its project has tasks. It lists those with `${file}` or another variable of a file.
+ * - `Run Build Task…` and `Run Test Task…` run the default task of that `group`.
  * - A task that cannot run here is grey and says why.
  *
  * ## Changelog

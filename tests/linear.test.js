@@ -29,7 +29,7 @@ function world({ token = KEY, answer } = {}) {
 }
 
 describe("linear", () => {
-    it("is off at first", () => {
+    it("is off by default", () => {
         assert.ok(!setup([plugin("linear")]).kernel.getCommands().some((command) => command.id.startsWith("linear.")))
     })
 

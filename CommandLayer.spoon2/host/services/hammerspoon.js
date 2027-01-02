@@ -16,6 +16,6 @@ module.exports = () => ({
         reload: () => hs.reload(),
         openConsole: () => hs.openConsole(),
         // `configDir` follows a config file that was moved in Hammerspoon 2's settings.
-        info: () => ({ id: hs.appinfo.bundleIdentifier, name: hs.appinfo.appName, configDir: hs.appinfo.configDir }),
+        info: () => ({ id: hs.appinfo.bundleIdentifier, name: hs.appinfo.appName, pid: hs.appinfo.pid, configDir: hs.appinfo.configDir }),
     },
 })

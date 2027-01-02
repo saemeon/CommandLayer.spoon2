@@ -391,7 +391,7 @@ module.exports = {
         await until("its last line", () => host.alerts.some((text) => text.includes("1") && text.includes("stones.txt")))
         editor.write("granite")
         kernel.enter({ picker: "context" })
-        await until("the selected text", () => host.labels()[0] === "Selected text" && host.view.placeholder.startsWith("Actions"))
+        await until("the selected text", () => host.labels()[0] === "Selected text" && host.view.placeholder.startsWith("Commands"))
         await host.pick(0)
         await until("the task for a text first", () => host.labels()[0].includes("Look Up Word"))
     },

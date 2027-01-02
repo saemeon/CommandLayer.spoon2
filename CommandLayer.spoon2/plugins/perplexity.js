@@ -1,7 +1,7 @@
 /**
  * ## For keys and plugins of your own
  *
- * - `perplexity.ask` and `gemini.ask`, as `chatgpt`; `askInBrowser` in `lib/ask.js` opens the page.
+ * - `perplexity.ask` with `{ query }`. `askInBrowser` in `lib/ask.js` opens the page.
  */
 
 // Perplexity: a question opens in the browser. The answer is there; nothing is shown here.

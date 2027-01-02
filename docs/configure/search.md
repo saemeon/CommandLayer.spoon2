@@ -1,6 +1,6 @@
 # Search and ranking
 
-These settings are on the page Search of the settings window.
+You can change how your text finds a row, and in which order the rows come. These settings are also on the page Search of the settings window.
 
 ## How a text finds a row
 
@@ -9,7 +9,7 @@ These settings are on the page Search of the settings window.
 | `quickOpen.matchType` | `fuzzy` (default): other letters may stand between yours, so `stdio` finds Visual Studio Code<br>`words`: your letters stand together, or each part starts a word, so `vsc` finds it<br>`contiguous`: your letters stand together, so `stud` finds it |
 | `quickOpen.matchStrictness`: how loose a fuzzy match can be | `medium` (default): most letters stand together or start words<br>`low`: they can be anywhere in the title, in their order |
 | `quickOpen.smartCase` | `false` (default): capitals make no difference<br>`true`: once you type a capital, capitals and small letters must be as in the title<br>Accents never count: `zurich` finds Zürich |
-| `quickOpen.typoTolerance` | From `0` to `4` (default `2`). When nothing is found, the launcher allows this many typing mistakes in a word, but at most one for every four letters. `settigns` finds System Settings |
+| `quickOpen.typoTolerance` | From `0` to `4` (default `2`). When nothing is found, the launcher allows this many typing mistakes in a word, but at most one for every four letters. `settigns` finds System Settings. The first letter has to be right |
 | `quickOpen.synonyms` | Your own words that mean the same, as `["bill, invoice"]`. Many are there already, such as `restart, reboot` and `settings, preferences` ([the list](../../CommandLayer.spoon2/core/synonyms.js)) |
 
 With `fuzzy` and `contiguous`, signs in the text say more, as in fzf: `'map` has these letters together, `^map` starts with them, `git !push` is without push, and `maps | mail` is either.
@@ -28,7 +28,7 @@ With `fuzzy` and `contiguous`, signs in the text say more, as in fzf: `'map` has
 
 The page Search of the settings window also has the table "Like Other Tools". Each of its rows has the settings that come close to one tool: VS Code, Albert, zoxide, rofi, Raycast, Flow Launcher, PowerToys Run, fzf or dmenu. The button Use sets them all. It is not exact, as a tool can have scores of its own. Spotlight, Alfred and LaunchBar do not say how they order.
 
-The actions under `cmd+k` always keep the same order. What you used is kept in `state.json`, and is the same in all [profiles](https://saemeon.github.io/CommandLayer.spoon2/plugin-profiles.html) unless one has a history of its own.
+The commands under `cmd+k` always keep the same order. What you used is kept in `state.json`, and is the same in all [profiles](https://saemeon.github.io/CommandLayer.spoon2/plugin-profiles.html) unless one has a history of its own.
 
 ## Aliases, favorites and fallbacks
 
@@ -40,8 +40,8 @@ The actions under `cmd+k` always keep the same order. What you used is kept in `
 ```
 
 - An alias puts its command first when it is typed as it is.
-- Favorites come first in the first list while nothing is typed. `cmd+k` adds, moves and removes them. To make a list a favorite, use the command `quickOpen` with the name of the list as `picker`, as above. With `keys` in place of `picker` it opens a group of [key sequences](keys.md#key-sequences). `icon` changes the icon.
+- Favourites come first in the first list while nothing is typed. `cmd+k` adds, moves and removes them. To make a list a favorite, use the command `quickOpen` with the name of the list as `picker`, as above. With `keys` in place of `picker` it opens a group of [key sequences](keys.md#key-sequences). `icon` changes the icon.
 - Fallbacks are offered with your text when nothing matches it, in this order. Without the setting, every command that takes a text is offered.
 - `quickOpen.without` switches commands off: no list shows them and [Voice](https://saemeon.github.io/CommandLayer.spoon2/plugin-voice.html) does not find them. Their keys still run them. The switch of a command in the settings window writes it.
 
-![Four favorites are at the top of the first list](https://saemeon.github.io/CommandLayer.spoon2/example-favorites-1.svg)
+![Four favourites are at the top of the first list](https://saemeon.github.io/CommandLayer.spoon2/example-favorites-1.svg)

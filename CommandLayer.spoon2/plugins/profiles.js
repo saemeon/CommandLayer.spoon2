@@ -12,12 +12,12 @@
  *
  * ## Like Raycast, Alfred, Spotlight or VS Code
  *
- * "Like" in New Profile… makes the launcher more like another tool: its look, its keys and, where it is known, its ranking. This goes over what you start from: with Copy of Default you keep your links, your favorites and your own keys.
+ * "Like" in New Profile… makes the launcher more like another tool: its look, its keys and, where it is known, its ranking. This goes over what you start from: with Copy of Default you keep your links, your favourites and your own keys.
  *
  * | | Opens with | Looks | Its keys and words |
  * |---|---|---|---|
  * | Raycast | `alt+space` | One line for each row | `cmd+return` Reveal in Finder, `ctrl+n` and `ctrl+p` down and up, `cmd+f` Add to Favorites, `shift+cmd+up` and `shift+cmd+down` move a favorite, `cmd+w` closes, `cmd+,` Settings |
- * | Alfred | `alt+space` | Only a large search field until you type, then `cmd+1` to `cmd+9` on the rows | A space in the empty field finds files, `right` shows the actions, `cmd+return` Reveal in Finder, `cmd+y` Quick Look, `alt+cmd+c` Clipboard, `cmd+,` Settings. The words `open`, `google`, `wiki`, `amazon`, `maps`, `lock`, `sleep`, `sleepdisplays`, `screensaver`, `restart`, `shutdown`, `logout`, `emptytrash`, `eject`, `quitall`, `volup`, `voldown`, `mute` and `snip` |
+ * | Alfred | `alt+space` | Only a large search field until you type, then `cmd+1` to `cmd+9` on the rows | A space in the empty field finds files, `right` shows the commands on a row, `cmd+return` Reveal in Finder, `cmd+y` Quick Look, `alt+cmd+c` Clipboard, `cmd+,` Settings. The words `open`, `google`, `wiki`, `amazon`, `maps`, `lock`, `sleep`, `sleepdisplays`, `screensaver`, `restart`, `shutdown`, `logout`, `emptytrash`, `eject`, `quitall`, `volup`, `voldown`, `mute` and `snip` |
  * | Spotlight | `cmd+space` | Only a large search field until you type | `cmd+1` Applications, `cmd+2` Files, `cmd+3` Commands, `cmd+4` Clipboard, `cmd+r` Reveal in Finder |
  * | VS Code | Your key | Small rows | `ctrl+r` Projects, `ctrl+w` Windows, `cmd+,` Settings |
  *
@@ -38,13 +38,13 @@
  *
  * ## More about profiles
  *
- * - **Its files** are in `profiles/Work/` beside your `settings.json`: `settings.json`, `keybindings.json`, `tasks.json` and the folder `snippets/`. What you change in the settings window goes into the active profile, and "Open Settings (JSON)" opens its file.
+ * - **Its files** are in `profiles/Work/` beside your `settings.json`: `settings.json`, `keybindings.json`, `tasks.json` and the folder `snippets/`. What you change in the settings window goes into the active profile, and `Open Settings (JSON)` opens its file.
  * - **A folder is a profile.** One that you make or copy into `profiles/` yourself is in Switch Profile… at once, with the name of the folder.
- * - **From Default.** A new profile can take its settings, keys, tasks or snippets from Default. It then has no such file, and a change counts in both. To undo this, put the file into its folder.
+ * - **From Default.** A new profile can take its settings, keys, tasks or snippets from Default. It then has no such file, and a change counts in both. To give it its own again, put a file of that name into the folder of the profile.
  * - **A setting for all profiles.** Name it in `"workbench.settings.applyToAllProfiles"`, for example `["quickOpen.iconTheme"]`. Its value then comes from the `settings.json` of Default, in every profile. VS Code has the same setting.
  * - **Plugins** are switched on and off in the settings, so each profile has its own. Your `plugins/`, `sites/` and `templates/`, and the passwords and tokens, are the same in all profiles.
  * - **History** is what you used and the texts you typed, which decide the order of the rows. All profiles have the one of Default, so each knows what you use. With "Its own" in New Profile… it begins empty: good for Work, so that nothing private comes up there.
- * - **`profile.json`** in the folder of a profile holds these two. `icon` is the name of a [codicon](https://microsoft.github.io/vscode-codicons/dist/codicon.html) that the list **Icons** has. Change them there at any time: `{ "icon": "briefcase", "ownHistory": true }`.
+ * - **`profile.json`** in the folder of a profile holds its icon and whether it has its own history. `icon` is the name of a [codicon](https://microsoft.github.io/vscode-codicons/dist/codicon.html) that the list **Icons** has. Change them there at any time: `{ "icon": "briefcase", "ownHistory": true }`.
  * - An empty profile has the keys that the launcher comes with. If you open the launcher with another key, copy your keys or take them from Default.
  *
  * A key that changes to a profile, and one that works only in it:

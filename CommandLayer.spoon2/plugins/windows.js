@@ -8,9 +8,9 @@
  * type mail
  * ```
  *
- * "Window: Left Half" and its like move the window in front: halves, thirds, fourths (columns), sixths, corners, full height or width, full screen and the next screen.
+ * `Window: Left Half` and its like move the window in front: halves, thirds, fourths (columns), sixths, corners, full height or width, full screen and the next screen.
  *
- * "Window: Move to Layout…" also has layouts of your own, each with its left edge, top edge, width and height as shares of the screen:
+ * `Window: Move to Layout…` also has layouts of your own, each with its place and size. In `unit` these are the left edge, the top edge, the width and the height, as shares of the screen from 0 to 1:
  *
  * ```json
  * "windows.layouts": [
@@ -21,20 +21,20 @@
  * ```
  *
  * - `x`, `y`, `width` and `height` are in points. `x` and `y` are counted from the top left corner of the screen, without the menu bar and the Dock.
- * - A value in points takes the place of its part of `unit`. Side Column starts at the right edge and is 420 points wide. A window that does not fit there is moved back onto the screen.
+ * - A value in points replaces its part of `unit`. Side Column starts at the right edge and is 420 points wide. A window that does not fit there is moved back onto the screen.
  * - What is left out stays as the window has it: `{ "title": "Laptop Size", "width": 1280, "height": 800 }` changes the size only.
  *
- * "Window: Restore" puts a window back where it was before the launcher last moved it. A second Restore undoes the first. The launcher remembers this until Hammerspoon 2 quits or reloads. It knows nothing of a move that you made with the mouse or another tool. When the display is no longer connected, the window stays and the launcher says so.
+ * `Window: Restore` puts a window back where it was before the launcher last moved it. A second `Window: Restore` undoes the first. The launcher remembers this until Hammerspoon 2 quits or reloads. It knows nothing of a move that you made with the mouse or another tool. When the display is no longer connected, the window stays and the launcher says so.
  *
  * ## All windows at once
  *
- * "Window: Save Arrangement…" asks for a name and saves where the windows on your screens are now. The arrangement is then in the first list under its name, and a pick puts the windows back. "Delete Arrangement…" is among its actions (`cmd+k`). A key can name one:
+ * `Window: Save Arrangement…` asks for a name and saves where the windows on your screens are now. The arrangement is then in the first list under its name, and a pick puts the windows back. `cmd+k` on it has `Delete Arrangement…`. A key can name one:
  *
  * ```json
  * { "key": "ctrl+alt+1", "global": true, "command": "windows.restoreArrangement", "args": { "arrangement": "Desk" } }
  * ```
  *
- * - Saved are the windows you can see on the desktops in front. Minimised windows, those on other desktops and those in full screen are not.
+ * - It saves the windows that you can see on the desktops in front. It does not save minimised windows, those on other desktops and those in full screen.
  * - An app that is not open stays closed, and no window is opened. The launcher names the app, and puts the other windows back.
  * - A window of a display that is not connected stays where it is, and the launcher names the display. On a display with another resolution, place and size are scaled.
  * - Of several windows of one app, each gets its own place while it stays open. After that, the title decides, and then the order, front to back. Windows that are left over stay where they are.

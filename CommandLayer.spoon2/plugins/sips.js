@@ -1,5 +1,5 @@
 /**
- * "Resize Image…", "Convert Image…" and "Rotate Image…" change the pictures selected in Finder. They are also under `cmd+k` on a picture. The result is a new file beside the original, such as `photo 1280px.jpg`. No file is ever replaced.
+ * `Resize Image…`, `Convert Image…` and `Rotate Image…` change the pictures selected in Finder. They are also under `cmd+k` on a picture. The result is a new file beside the original, such as `photo 1280px.jpg`. No file is ever replaced.
  *
  * ```launcher
  * # A picture is picked, then its new size

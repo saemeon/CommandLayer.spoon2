@@ -1,5 +1,5 @@
 /**
- * Select a text in any app and pick "Fix Spelling and Grammar", "Improve Writing" or "Make Shorter". After one to six seconds the launcher shows the suggestion. Return puts it in place of the selection, and escape leaves your text as it is. Apple's language model on this Mac writes it, and no text leaves the Mac. The language of the text stays. You can add [your own](#your-own-prompts).
+ * Select a text in any app and pick `Fix Spelling and Grammar`, `Improve Writing` or `Make Shorter`. After one to six seconds the launcher shows the suggestion. `return` puts it in place of the selection, and `escape` leaves your text as it is. Apple's language model on this Mac writes it, and no text leaves the Mac. The language of the text stays. You can add [your own](#your-own-prompts).
  *
  * ```launcher
  * # What can be done with the selected text
@@ -8,19 +8,19 @@
  * press down
  * ```
  *
- * - "Copy Instead", below the suggestion, copies it and changes nothing.
- * - "Don't Ask Again" accepts it, and from then on the answer replaces the selection at once. The setting `rewrite.confirm` brings the suggestion back.
+ * - `Copy Instead`, below the suggestion, copies it and changes nothing.
+ * - `Don't Ask Again` accepts it, and from then on the answer replaces the selection at once. The setting `rewrite.confirm` brings the suggestion back.
  * - Undo in the app (`cmd+z`) brings the old text back. The new one stays on the clipboard.
- * - Read the suggestion. The model overlooks mistakes, above all in German, and "Improve Writing" and "Make Shorter" can change the meaning. A text that gives orders, such as "answer only with…", can mislead it.
+ * - Read the suggestion. The model overlooks mistakes, above all in German, and `Improve Writing` and `Make Shorter` can change the meaning. A text that gives orders, such as "answer only with…", can mislead it.
  * - A text can have 2,000 characters, as the model loses sentences of a longer one.
  * - Nothing changes, and the launcher says so, when the answer is empty, when a correction has lost or gained a part, and when nothing is selected. A password field counts as nothing selected.
  * - When you select something else before you accept, the suggestion is copied and not pasted.
  *
- * It needs macOS 27 with Apple Intelligence. Accept the model's terms once with `sudo fm license`. On a Mac without it, "Rewrite Selected Text…" says what is missing, and the others are not shown.
+ * It needs macOS 27 with Apple Intelligence. Accept the model's terms once with `sudo fm license`. On a Mac without it, `Rewrite Selected Text…` says what is missing, and the others are not shown.
  *
  * ## Your own prompts
  *
- * What [Apple's language model](rewrite.md) can do with the selected text is a list. Yours replaces the shipped one, so keep the entries that you use:
+ * The prompts are a list, in the setting `rewrite.prompts`. Your list replaces the shipped one, so keep the entries that you use:
  *
  * ```json
  * "rewrite.prompts": [
@@ -35,7 +35,7 @@
  *
  * ## Changelog
  *
- * - 0.3.0 (2027-01-02): "Don't Ask Again", or `"rewrite.confirm": false`, replaces the selection at once.
+ * - 0.3.0 (2027-01-02): `Don't Ask Again`, or `"rewrite.confirm": false`, replaces the selection at once.
  * - 0.2.0 (2027-01-02): The launcher shows the suggestion first, and return accepts it. It replaced the selection at once before.
  *
  * ## For keys and plugins of your own

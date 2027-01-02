@@ -1,5 +1,5 @@
 /**
- * "Download Video" saves the video of the page in front, and "Download Audio of Video" only its sound. They are also under `cmd+k` on a tab or an address. [yt-dlp](https://github.com/yt-dlp/yt-dlp) does it in your [terminal](terminal.md), where you see its progress, and `ctrl+c` stops it. It needs ffmpeg too: `brew install yt-dlp ffmpeg`.
+ * `Download Video` saves the video of the page in front, and `Download Audio of Video` only its sound. They are also under `cmd+k` on a tab or an address. [yt-dlp](https://github.com/yt-dlp/yt-dlp) does it in your [terminal](terminal.md), where you see its progress, and `ctrl+c` stops it. It needs ffmpeg too: `brew install yt-dlp ffmpeg`.
  *
  * ```launcher
  * # A video is picked, then the size of the GIF
@@ -9,17 +9,17 @@
  * press down
  * ```
  *
- * - The file goes to `ytdlp.folder`, your Downloads at first. A sound is an M4A, or what `ytdlp.audioFormat` says.
+ * - The file goes to `ytdlp.folder`, your Downloads folder by default. A sound is an M4A, or what `ytdlp.audioFormat` says.
  * - Of a playlist, it takes only the video on the page.
  * - Many sites change often. When a download stops working, run `brew upgrade yt-dlp`.
  * - Download only what you may.
  *
  * ## Change a video
  *
- * "Make GIF…" and "Make Smaller…" work on the videos selected in Finder, and with `cmd+k` on a video. They need [ffmpeg](https://ffmpeg.org): `brew install ffmpeg`. The result is a new file beside the original. No file is ever replaced.
+ * `Make GIF…` and `Make Smaller…` work on the videos selected in Finder, and with `cmd+k` on a video. They need [ffmpeg](https://ffmpeg.org): `brew install ffmpeg`. The result is a new file beside the original. No file is ever replaced.
  *
- * - "Make GIF…" makes `clip.gif`. The size is that of the longer side in pixels. Pick one, or type a number. A smaller video is not made larger. A GIF has no sound and is large for its length, so it suits clips of some seconds.
- * - "Make Smaller…" makes `clip small.mp4` and says both sizes. It plays in every browser and on phones and televisions. 1080p, 720p and 480p limit the shorter side, and Same Size keeps the picture as large as it is. When the file does not get smaller, it says so and makes none.
+ * - `Make GIF…` makes `clip.gif`. The size is that of the longer side in pixels. Pick one, or type a number. A smaller video is not made larger. A GIF has no sound and is large for its length, so it suits clips of some seconds.
+ * - `Make Smaller…` makes `clip small.mp4` and says both sizes. Most browsers, phones and televisions play it. 1080p, 720p and 480p limit the shorter side, and Same Size keeps the picture as large as it is. When the file does not get smaller, it says so and makes none.
  * - A long video takes minutes. An alert says that the work started, and another that it is done or failed. You can use the launcher meanwhile. To stop it, end `ffmpeg` in the list **Processes**.
  *
  * [Settings](video.md) change the sizes and the frame rate of a GIF.

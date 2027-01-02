@@ -1,6 +1,8 @@
 /**
+ * Name a command line in the settings, and it is a row that runs it. It can also fill a list:
+ *
  * ```launcher
- * # After a word of your own, here papers, the lines that a command prints are rows
+ * # Type papers, and each line that a command prints is a row
  * type papers bees
  * press down
  * ```
@@ -14,10 +16,10 @@
  * ]
  * ```
  *
- * - A [placeholder](../configure/entries.md#placeholders) is written as one quoted word, so that no text can run as a command. Do not put quotes around it: inside quotes, backticks, a comment, `$((…))` or a here-document the command does not run, and the launcher says so.
+ * - A [placeholder](../configure/entries.md#placeholders) is written as one quoted word, so that no text can run as a command. Do not put quotes around it. Inside quotes, backticks, a comment, `$((…))` or a here-document the command does not run, and the launcher says so.
  * - `output`: `"alert"` shows the last line for a moment, `"window"` all of it.
  *
- * A command with more than one question asks them together, in a small window. Return runs it, escape leaves it. `"form.enabled": false` asks one after the other in the launcher.
+ * A command with more than one question asks them together, in a small window. `return` runs it, `escape` leaves it. `"form.enabled": false` asks one after the other in the launcher.
  *
  * ## Lists from a command line
  *
@@ -32,7 +34,7 @@
  * ```
  *
  * - Pick Papers in the launcher and its rows appear, or type `papers ` and a part of a name.
- * - A row that is a file or a folder has the actions of one with `cmd+k`. Return opens a file, a folder or a web address, and copies any other text.
+ * - A row that is a file or a folder has the commands on one with `cmd+k`. `return` opens a file, a folder or a web address, and copies any other text.
  * - `command` and `args` run something else with the row. `${line}` is the row's line. In a `cmd` it is one quoted word. `args` can also ask, with `${input:Name}`; the `cmd` of the list cannot, as it also runs while you type.
  * - A key opens a list with `"command": "shell.pickFromList", "args": { "list": "Papers" }`.
  * - A list has 1000 rows at most.

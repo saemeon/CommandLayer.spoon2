@@ -8,7 +8,7 @@
  * ## For keys and plugins of your own
  *
  * - Context keys: `vscodeBridge`.
- * - `vscodebridge.run` with `{ command, args }` (any VS Code command by id), `vscodebridge.findInFiles` and `vscodebridge.quickOpen` with `{ query }`, `vscodebridge.runTask`, `vscodebridge.runCommand`; off as shipped, needs the Command Layer extension in VS Code.
+ * - `vscodebridge.run` with `{ command, args }` (any VS Code command by id), `vscodebridge.findInFiles` and `vscodebridge.quickOpen` with `{ query }`, `vscodebridge.runTask`, `vscodebridge.runCommand`, needs the Command Layer extension in VS Code.
  */
 
 // What only a VS Code with the Command Layer extension in it answers: any command by its id.

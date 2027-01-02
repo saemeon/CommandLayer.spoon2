@@ -1279,7 +1279,7 @@ function create(host, options = {}) {
         const text = isSelecting(level) || level.picked.size ? `${level.picked.size} selected` : isFirst ? "" : level.spec.title ?? ""
         if (!row || row.enabled === false) return { text, buttons: [] }
         const more = level.actions || level.answering ? undefined : firstChord("quickOpen.showActions", lookup(session?.ctx))
-        const actions = more ? [{ id: "quickOpen.showActions", label: "Actions", keys: signs(more) }] : []
+        const actions = more ? [{ id: "quickOpen.showActions", label: "Commands", keys: signs(more) }] : []
         if (isSelecting(level)) return { text, buttons: [
             { id: "quickOpen.accept", label: level.picked.has(rowKey(row)) ? "Deselect" : "Select", keys: ["↩"] }, ...actions,
             level.answering ? { id: ACCEPT_SELECTED, label: "Done", keys: ["⌘", "↩"] } : { id: "quickOpen.back", label: "Cancel", keys: ["esc"] },
@@ -1637,7 +1637,7 @@ function create(host, options = {}) {
 
     /** Selects a row in the selection mode, or takes it out again. */
     function tick(level, row) {
-        if (row.enabled !== false && !togglePicked(level, row)) host.alert(`No action takes several of these: ${row.label}`)
+        if (row.enabled !== false && !togglePicked(level, row)) host.alert(`No command takes several of these: ${row.label}`)
         // A presenter that draws no checkboxes has closed itself for the pick.
         if (active.drawsChecks) draw(level, false)
         else settle({ type: "redraw", row })
@@ -1669,7 +1669,7 @@ function create(host, options = {}) {
             const chord = settings["quickOpen.showKeybindings"] && firstChord(SELECTION_MODE, lookup(current.ctx))
             rows.push({ key: `action:${SELECTION_MODE}`, label: commands.get(SELECTION_MODE).title, icon: { symbol: "checklist" }, command: SELECTION_MODE, ...(chord ? { keybinding: chord } : {}) })
         }
-        const spec = { placeholder: `Actions for ${Array.isArray(row) ? `${row.length} items` : row.label}`, rows, empty: Array.isArray(row) ? "No action takes all of these" : "No actions for this row", presenter: current.level?.actions ? presenterFor(current.level) : current.level?.presenter, order: "given" }
+        const spec = { placeholder: `Commands for ${Array.isArray(row) ? `${row.length} items` : row.label}`, rows, empty: Array.isArray(row) ? "No command takes all of these" : "No commands for this row", presenter: current.level?.actions ? presenterFor(current.level) : current.level?.presenter, order: "given" }
         // The actions of an action are a level like the rest: a panel over a panel would be too much.
         const behind = current.level?.actions ? undefined : current.level?.view
         if (behind) behind.selected = Math.max(0, current.level.shown.indexOf(highlighted))
@@ -2043,7 +2043,7 @@ function create(host, options = {}) {
         control("quickOpen", "Open the launcher", false)
         control("quickOpen.back", "Go back one level")
         control("quickOpen.hide", "Close the launcher", false)
-        control("quickOpen.showActions", "Show the actions for the highlighted row")
+        control("quickOpen.showActions", "Show the commands for the highlighted row")
         control("quickOpen.sendText", "Send the typed text to a command")
         control("quickOpen.toggleSelection", "Select the highlighted row, to act on several")
         control(SELECTION_MODE, "Select Several")
@@ -2184,7 +2184,7 @@ function create(host, options = {}) {
             } else if (entry.command === "quickOpen.toggleSelection") {
                 if (!session.resolve || !row || row.enabled === false || active.keysOnly) return true
                 const index = active.highlighted()
-                if (!togglePicked(level, row)) { if (!level.actions) host.alert(`No action takes several of these: ${row.label}`); return true }
+                if (!togglePicked(level, row)) { if (!level.actions) host.alert(`No command takes several of these: ${row.label}`); return true }
                 level.selecting = true
                 draw(level, false)
                 highlight(Math.min(index + 1, level.shown.length - 1))

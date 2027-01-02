@@ -37,7 +37,7 @@ function world({ settings = {}, token = TOKEN, answers = {}, code = 0 } = {}) {
 }
 
 describe("todoist", () => {
-    it("is off at first", () => {
+    it("is off by default", () => {
         assert.ok(!setup([plugin("todoist")]).kernel.getCommands().some((command) => command.id.startsWith("todoist.")))
     })
 

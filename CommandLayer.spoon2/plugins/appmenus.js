@@ -1,12 +1,12 @@
 /**
- * The menu items of an app are in the first list while that app is in front. To have one there always, press `cmd+k` on it and pick "Add to Favorites". It then works from any app, and starts its own app if that is not running. "Set Keybinding…" gives it a key.
+ * The menu items of an app are in the first list while that app is in front. To have one there always, press `cmd+k` on it and pick `Add to Favorites`. It then works from any app, and starts its own app if that is not running. `Set Keybinding…` gives it a key.
  *
  * ```launcher
  * # A menu item of the app in front is found by its name
  * type slide
  * ```
  *
- * For several items of an app, name the app in `settings.json`. The launcher then lists its File menu down to the first separator. It leaves out items that cannot be chosen from another app. `sections` takes more of the menu, `menus` names other menus, and `items` names single items of the File menu, or of the menus in `menus`. Items in a submenu are not found:
+ * For several items of an app, name the app in `settings.json`. This lists the File menu of Finder down to the first separator, two sections of it for TextEdit, and two single items of Brave:
  *
  * ```json
  * "appmenus.apps": [
@@ -16,11 +16,13 @@
  * ]
  * ```
  *
- * The app has to run once after each reload before its items are there. A pick starts it again if it was closed.
+ * - `sections` takes more of the menu, `menus` names other menus, and `items` names single items of the File menu, or of the menus in `menus`.
+ * - Items in a submenu, and those that cannot be chosen from another app, are left out.
+ * - The app has to run once after each reload before its items are there. A pick starts it again if it was closed.
  *
  * ## Recent documents of an app
  *
- * "Open Recent…" lists the documents that an app opened last. It is under `cmd+k` on an app that runs, also when it is not in front. On its own it takes the app in front.
+ * `Open Recent…` lists the documents that an app opened last. It is under `cmd+k` on an app that runs, also when it is not in front. On its own it takes the app in front.
  *
  * The list is the one of the app's own File menu, "Open Recent". It is not there for:
  * - an app that does not run. macOS keeps such a list for many apps, but it lets no other app read it without Full Disk Access. Spotlight knows when a file was opened, but not with which app.

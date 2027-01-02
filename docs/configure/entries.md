@@ -1,6 +1,6 @@
 # Your own entries
 
-Each of these plugins has entries of your own, in a setting or a file:
+You can add your own links, texts, command lines and scripts without writing a plugin. Each kind belongs to one plugin:
 
 | You want | Plugin |
 |---|---|
@@ -34,7 +34,7 @@ If a placeholder has no value, such as `${selectedText}` with nothing selected, 
 | `${input:Which host}` | A text that you are asked for. In a [list from a command line](https://saemeon.github.io/CommandLayer.spoon2/plugin-shell.html#lists-from-a-command-line) it works only in `args`. Tasks have [inputs](https://saemeon.github.io/CommandLayer.spoon2/plugin-tasks.html) for this |
 | `${pick:one,two}` | A choice that you are asked for. In a list from a command line it works only in `args`, and in tasks not at all |
 
-A placeholder is a context key: a fact that the launcher knows. Every other one works too. "Inspect Context Keys" lists them all with their value now.
+A placeholder is a context key: a fact that the launcher knows. Every other one works too. `Inspect Context Keys` lists them all with their value now.
 
 **The form of a date**
 

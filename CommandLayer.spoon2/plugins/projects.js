@@ -1,4 +1,10 @@
 /**
+ * `return` opens a project in your editor. To add your git repositories, name the folders that they are in:
+ *
+ * ```json
+ * "projects.folders": ["~/Git"]
+ * ```
+ *
  * ```launcher
  * # The projects of VS Code, zoxide and your own folders are in one list
  * type projects

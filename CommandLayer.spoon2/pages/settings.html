@@ -1004,7 +1004,7 @@ const firstKeysOf = (rows) => rows.length ? [...keysOf(rows), el("p", {}, "These
 function show(name) {
     page = name
     if (/^list:|^\+$/.test(name)) folded.delete("Lists")
-    else if (settingGroups().some((group) => group.plugin && name === `set:${group.id}`)) folded.delete("Plugins")
+    else if (settingGroups().some((group) => group.plugin && name === `set:${group.id}`)) folded.delete("Extensions")
     searched = searchField.value = ""
     say(unreadable())
     draw()
@@ -1063,7 +1063,7 @@ function draw() {
     nav.replaceChildren(...[
         ...[entry("changed", "Changed", String(count)), ...groupEntries(false), ...mains.map((each) => entry(each.page, each.title, "", each.group.off)), entry("keys", "Keybindings")],
         ...section("Lists", [...lists.map((each) => entry(`list:${each.name}`, nameOfList(each), shownPrefix(each.prefix ?? "") || (shared(each) ? each.name : ""), !each.enabled)), entry("+", "New List…")]),
-        ...section("Plugins", pluginEntries.map(({ button }) => button), () => byCategory(pluginEntries).flatMap(([name, found]) => [el("div", { className: "category" }, name || "Without a Category"), ...found])),
+        ...section("Extensions", pluginEntries.map(({ button }) => button), () => byCategory(pluginEntries).flatMap(([name, found]) => [el("div", { className: "category" }, name || "Without a Category"), ...found])),
         entry("about", "About"),
     ].filter(Boolean))
 

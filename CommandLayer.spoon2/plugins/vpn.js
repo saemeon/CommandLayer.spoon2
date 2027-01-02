@@ -13,9 +13,9 @@
  * | L2TP and Cisco IPSec, made in System Settings | yes |
  * | Of an app, such as Proton VPN | yes, but the app decides whether another program can connect it |
  * | IKEv2, made in System Settings | no: macOS's tool `scutil` does not know it. Use System Settings > VPN |
- * | Tailscale | no: it has [a plugin of its own](tailscale.md). It is here only when that plugin is off or the command `tailscale` is missing |
+ * | Tailscale | no: it has [a plugin of its own](tailscale.md). This list has it only when that plugin is off or the command `tailscale` is missing |
  *
- * If a connection of an app does not connect, connect it in the app: `cmd+k` has Open Its App. Proton VPN describes no way for other programs to connect it. An app can also connect again by itself after you disconnect. Turn that off in the app.
+ * If a connection of an app does not connect, connect it in the app: `cmd+k` has `Open Its App`. Proton VPN describes no way for other programs to connect it. An app can also connect again by itself after you disconnect. Turn that off in the app.
  *
  * ## For keys and plugins of your own
  *

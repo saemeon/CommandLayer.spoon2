@@ -20,7 +20,7 @@ const hasChecks = () => {
 const LAYOUT = "large"
 // The Spoon draws rows of its own into a picture. What the launcher does not have is left out.
 const PICTURE = { text: "s", title: "", hint: undefined, chips: undefined, footer: undefined, actions: undefined }
-const PICTURE_FOOTER = { text: "", buttons: [{ id: "open", label: "Open", keys: ["↩"] }, { id: "actions", label: "Actions", keys: ["⌘K"] }] }
+const PICTURE_FOOTER = { text: "", buttons: [{ id: "open", label: "Open", keys: ["↩"] }, { id: "actions", label: "Commands", keys: ["⌘K"] }] }
 // For a layout that has no line below its rows.
 const FOOTER_HEIGHT = 36
 // A picture is shown small, and most of its time goes into its pixels.

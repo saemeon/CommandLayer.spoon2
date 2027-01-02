@@ -1,5 +1,13 @@
 /**
- * With "Copy Text from Screen" you draw an area, or press space for a window, and its text is copied, also from a picture or a video.
+ * With `Copy Text from Screen` you draw an area, or press space for a window, and its text is copied, also from a picture or a video.
+ *
+ * ## Before you start
+ *
+ * Load the Spoon [TextCapture](https://github.com/hugoh/TextCapture.spoon2), by hugoh, in your `init.js`:
+ *
+ * ```js
+ * hs.spoons.use("TextCapture", { source: "https://github.com/hugoh/TextCapture.spoon2/releases/latest/download/TextCapture.spoon2.zip" })
+ * ```
  *
  * ## For keys and plugins of your own
  *

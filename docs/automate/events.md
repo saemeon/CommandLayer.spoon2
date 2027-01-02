@@ -1,6 +1,6 @@
 # Events and scripts
 
-Your shortcuts, scripts and other Spoons can use the launcher too. For a terminal or a coding agent, see [the command line](command-line.md).
+You can run a command of the launcher from Apple's Shortcuts, a script or another Spoon, or when something happens on your Mac. For a terminal or a coding agent, see [Command line and agents](command-line.md).
 
 ## Before you start
 
@@ -8,12 +8,12 @@ Each command has an id, such as `system.lockScreen`. Whatever runs a command fro
 
 - **Give every argument.** For a missing one the command takes what is in front, such as the window, or the launcher opens and asks. A command that asks if you are sure does so here too.
 - What a command [requires](../configure/requirements.md) is checked as always, and made true if it can be.
-- The `when` of a command is not looked at. Put your own condition around the call.
+- The launcher ignores the `when` of the command here. Put your own condition around the call.
 - The page Keybindings of the settings window shows the id of each command.
 
 ## The address of a command
 
-Each command can have an address. Whatever opens it runs the command: a shortcut, a script, or an app for keys and buttons. This one puts back the arrangement `Desk`:
+Each command can have an address. Whatever opens it runs the command: an Apple Shortcut, a script, or an app for keys and buttons. This one puts back the windows that you saved as the arrangement `Desk`:
 
 ```text
 hammerspoon2://commandlayer?command=windows.restoreArrangement&args=%7B%22arrangement%22%3A%22Desk%22%7D
@@ -21,13 +21,13 @@ hammerspoon2://commandlayer?command=windows.restoreArrangement&args=%7B%22arrang
 
 The arguments are `{"arrangement":"Desk"}`, encoded as an address needs it.
 
-1. Switch on the plugin URL Handler, which is [off at first](../extensions/spoons.md#plugins-that-are-off).
-2. Press `cmd+k` on a command and choose "Copy Link". If the command is not allowed yet, the launcher asks, and adds it to the list `urlhandler.commands`.
-
-Only the commands in this list run.
-
 > [!WARNING]
 > Any web page can open such an address too, with arguments of its own. So never allow a command that runs what its arguments say, such as `shell.run`. Allow others only if they do no harm with any argument.
+
+Only the commands in the list `urlhandler.commands` run. To allow one:
+
+1. Switch on the plugin URL Handler, which is [off by default](../extensions/spoons.md#switch-a-plugin-on-or-off).
+2. Press `cmd+k` on a command and pick `Copy Link`. If the command is not allowed yet, the launcher asks, and adds it to the list `urlhandler.commands`.
 
 ## Commands on an event
 
@@ -55,8 +55,8 @@ Which events there are:
 
 ### With Shortcuts
 
-1. Switch on the plugin URL Handler, which is [off at first](../extensions/spoons.md#plugins-that-are-off).
-2. Press `cmd+k` on a command and choose "Create Apple Shortcut". The launcher asks if [the address of the command](#the-address-of-a-command) may run it. Then it opens the Shortcuts app with a shortcut that runs it.
+1. Switch on the plugin URL Handler, which is [off by default](../extensions/spoons.md#switch-a-plugin-on-or-off).
+2. Press `cmd+k` on a command and pick `Create Apple Shortcut`. The launcher asks if [the address of the command](#the-address-of-a-command) may run it. Then it opens the Shortcuts app with a shortcut that runs it.
 3. Click Add.
 4. Open the shortcut and add an automation, such as a display that is connected.
 
@@ -78,7 +78,7 @@ hs.spoons.use("MacWatcher", {
 
 ### In init.js
 
-This puts the windows back when a display is added, and opens your calendar every day at nine:
+This puts the windows back when a display is added, and opens your calendar every day at nine. Save the arrangement first, with `Window: Save Arrangement…` and the name `Desk`:
 
 ```js
 const run = (id, args) => hs.spoons.CommandLayer.executeCommand(id, args)
@@ -97,4 +97,10 @@ The events are in [Hammerspoon's documentation](https://www.hammerspoon.org/2/ma
 
 ## A button on the desktop
 
-A widget of Apple's Shortcuts can run a command with a click. [Make a shortcut for the command](#with-shortcuts), then [add the widget of Shortcuts](https://support.apple.com/guide/shortcuts-mac/run-shortcuts-from-a-widget-apd029b36d05/mac) to your desktop or to Notification Center, and choose the shortcut in it. A large widget shows a folder of shortcuts.
+A widget of Apple's Shortcuts can run a command with a click.
+
+1. [Make a shortcut for the command](#with-shortcuts).
+2. [Add the widget of Shortcuts](https://support.apple.com/guide/shortcuts-mac/run-shortcuts-from-a-widget-apd029b36d05/mac) to your desktop or to Notification Center.
+3. Choose the shortcut in the widget.
+
+A large widget shows a folder of shortcuts.

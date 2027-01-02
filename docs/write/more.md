@@ -1,6 +1,6 @@
 # More for your plugin
 
-Each chapter here is about one thing that a plugin can also do. Read them when you need them. To begin, see [Write a plugin](plugin.md).
+A plugin can also say what a command needs, show a panel, ask for several values, draw a preview, follow the theme, understand a spoken sentence and keep a password. Each chapter is about one of these. To begin, see [Write a plugin](plugin.md).
 
 ## What a command needs
 
@@ -21,7 +21,7 @@ commands: [
 All plugins share the names of context keys, so start yours with the name of the plugin.
 
 - `requires` of the plugin holds for all its commands, and `requires` of a command for that one.
-- `command` names the command that makes it true. The launcher runs it, waits, and then runs yours. Without one, the person reads the `hint`.
+- `command` names the command that makes it true. The launcher runs it, waits, and then runs yours. Without one, the user reads the `hint`.
 - `instant: true` is for a `get` that answers at once, without a promise. While such a key is false, the command says what it needs and comes last in the list.
 - For a value, write `"speakerSource == 'HDMI'"`. The key's command gets `HDMI` as its argument `value`.
 
@@ -73,11 +73,11 @@ const answers = await cl.executeCommand("form.open", {
 })
 ```
 
-`value` stands in a field at first. A field with `optional: true` may stay empty. One with `multiline: true` has several lines: return sends the form, and shift+return begins a new line. `note` is a line below the fields, and `button` names the button, which is "Run" otherwise.
+`value` stands in a field at first. A field with `optional: true` may stay empty. One with `multiline: true` has several lines: `return` sends the form, and `shift+return` begins a new line. `note` is a line below the fields, and `button` names the button, which is "Run" otherwise.
 
 ## Preview
 
-`previews` gives what is shown beside the list for a kind of row: `{ text }`, `{ image: path }` or `{ icon }`. The person switches it on with `quickOpen.preview`. All plugins share the names of kinds, and the last preview for a kind counts, so give your rows a kind of their own.
+`previews` gives what is shown beside the list for a kind of row: `{ text }`, `{ image: path }` or `{ icon }`. The user switches it on with `quickOpen.preview`. All plugins share the names of kinds, and the last preview for a kind counts, so give your rows a kind of their own.
 
 ```js
 previews: { journalNote: ({ path }) => ({ text: cl.host.fs.read(path) }) },
@@ -85,21 +85,21 @@ previews: { journalNote: ({ path }) => ({ text: cl.host.fs.read(path) }) },
 
 ## Follow the theme
 
-What you draw can have the colours of the launcher's list. `cl.theme()` gives the theme that the person chose, with the colours of their `quickOpen.style` over it. Hand it to a Spoon that has an option `theme`, as those of [Spoons2](https://github.com/saemeon/Spoons2) do:
+What you draw can have the colours of the launcher's list. `cl.theme()` gives the theme that the user chose, with the colours of their `quickOpen.style` over it. Hand it to a Spoon that has an option `theme`, as those of [Spoons2](https://github.com/saemeon/Spoons2) do:
 
 ```js
 run: () => { hs.spoons.KeyPanel.create({ title: "Tea", rows, theme: cl.theme() }).show() },
 ```
 
 - Ask for it each time you open something, so a change in the settings shows at once.
-- It is `{ extends, colors }`. `extends` is the name of a theme, a theme itself, or `{ dark, light }`. `colors` has only the colours that the person set.
-- The Spoon finds the theme by its name, and picks dark or light. A name that it does not know makes it throw: catch that, tell the person with `cl.alert`, and go on without `theme`.
+- It is `{ extends, colors }`. `extends` is the name of a theme, a theme itself, or `{ dark, light }`. `colors` has only the colours that the user set.
+- The Spoon finds the theme by its name, and picks dark or light. A name that it does not know makes it throw: catch that, tell the user with `cl.alert`, and go on without `theme`.
 - A [presenter](reference.md#presenter) gets the same as `view.theme`.
 - It is there without RichChooser, the Spoon that draws the list, too.
 
 ## A matcher for what you say
 
-A matcher finds rows for a spoken sentence. It is a command that gets `{ text, guesses }`: the sentence as it was heard, and what else it may have been. It returns `{ rows, certain }`, the best row first, or nothing. With `certain: true` a single row runs at once; otherwise the person sees the list and picks. Each matcher prepares the sentence as it needs it.
+A matcher finds rows for a spoken sentence. It is a command that gets `{ text, guesses }`: the sentence as it was heard, and what else it may have been. It returns `{ rows, certain }`, the best row first, or nothing. With `certain: true` a single row runs at once; otherwise the user sees the list and picks. Each matcher prepares the sentence as it needs it.
 
 ```js
 commands: [{
@@ -139,8 +139,8 @@ module.exports = (cl) => ({
 })
 ```
 
-- The launcher adds two commands, here "Set Token…" (`weather.setToken`) and "Remove Token" (`weather.removeToken`), and buttons for both in the settings window. macOS asks for the value in a dialog that hides it.
-- The value is in macOS's Keychain. It is in no file, and `cl.setting` does not give it. If a person writes it into `settings.json`, they see a mistake that does not repeat it.
+- The launcher adds two commands, here `Set Token…` (`weather.setToken`) and `Remove Token` (`weather.removeToken`), and buttons for both in the settings window. macOS asks for the value in a dialog that hides it.
+- The value is in macOS's Keychain. It is in no file, and `cl.setting` does not give it. If a user writes it into `settings.json`, they see a mistake that does not repeat it.
 - A secret is a setting of its own, with `type: "string"` and no `default`. It cannot be a part of a list or an object.
 - Read it when you need it, and do not keep it, show it or log it. [`plugins/todoist.js`](../../CommandLayer.spoon2/plugins/todoist.js) is a real example.
 - Do not put it into the arguments of a program, where other programs see it. Give it to `curl` as input, with `--config -`, as here.

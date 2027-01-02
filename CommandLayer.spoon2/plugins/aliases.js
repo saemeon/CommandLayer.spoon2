@@ -1,4 +1,6 @@
 /**
+ * Press `cmd+k` on a command and pick `Configure Command`. The settings window opens at the command: type the alias in its row. An app has its alias on the page Applications. `Add Search Words…`, also under `cmd+k`, adds more words that find a row.
+ *
  * ```launcher
  * # The alias ff stands for Firefox, so Firefox comes first
  * type ff

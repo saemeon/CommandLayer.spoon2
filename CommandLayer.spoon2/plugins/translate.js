@@ -1,6 +1,6 @@
 /**
  * - Type a text and its language, such as `good morning in german` or `guten Morgen auf Englisch`. When you stop typing, the translation is a row. Pick it to copy it. The name of the language has to be the last word. A text that starts with a number is left to [units and dates](units.md).
- * - "Translate" translates the selected text into the first of your languages, `translate.languages`, and a text in that language into the next. "Translate Into…" asks which of these languages it is. The result is shown and copied; the selected text stays.
+ * - `Translate` translates the selected text into the first of your languages, `translate.languages`, and a text in that language into the next. `Translate Into…` asks which of these languages it is. The result is shown and copied; the selected text stays.
  *
  * ```launcher
  * # A text with a language behind it is translated

@@ -2,15 +2,15 @@
  * These work on the PDFs selected in Finder, and with `cmd+k` on a PDF. The result is new and beside the original, which stays as it is. No file is ever replaced.
  *
  * ```launcher
- * # The actions of a PDF make new files of it
+ * # The commands on a PDF make new files of it
  * type report
  * press cmd+k
  * type pdf
  * ```
  *
- * - "Split into Pages" makes a folder, such as `report pages`, with a PDF for each page.
- * - "Extract Text" makes a text file, `report.txt`. A scan is only a picture and has no text, and then no file is made.
- * - "Make Smaller" makes `report small.pdf` and says both sizes.
+ * - `Split into Pages` makes a folder, such as `report pages`, with a PDF for each page.
+ * - `Extract Text` makes a text file, `report.txt`. A scan is only a picture and has no text, and then no file is made.
+ * - `Make Smaller` makes `report small.pdf` and says both sizes.
  *
  * What to expect of Make Smaller:
  * - It helps most with scans and photos in a high resolution. In tests, an A4-size scan page with 300 dots per inch became a quarter of its size, and one with 600 a twentieth. macOS's filter Reduce File Size draws the pictures anew with 144 dots per inch. That is good on a screen and soft on paper, so keep the original for printing.

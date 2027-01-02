@@ -8,7 +8,7 @@
  * ## Changelog
  *
  * - 0.4.0 (2027-01-02): `cmd+shift+s` gives each row a checkbox, to select several. `tab` no longer selects a row, and only completes the text.
- * - 0.3.0 (2027-01-02): The right arrow shows the actions, and `tab` completes a path or the word of a list.
+ * - 0.3.0 (2027-01-02): The right arrow shows the commands on a row, and `tab` completes a path or the word of a list.
  * - 0.2.0 (2027-01-02): `cmd+1` to `cmd+9` run one of the first nine rows.
  * - 0.1.1 (2027-01-02): Opens the files of the active profile.
  *

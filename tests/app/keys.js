@@ -181,7 +181,7 @@ module.exports = {
         await until("a row", () => host.view.rows[0]?.kind === "command")
         const { placeholder } = host.view
         await press("right")
-        await until("the actions", () => host.view.placeholder.startsWith("Actions for"))
+        await until("the commands", () => host.view.placeholder.startsWith("Commands for"))
         await press("left")
         await until("the list", () => host.view.placeholder === placeholder && field() === "copy")
     },
