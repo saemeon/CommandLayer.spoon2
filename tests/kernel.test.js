@@ -172,6 +172,19 @@ describe("the keys cmd+1 to cmd+0", () => {
     })
 })
 
+describe("a context key whose condition leads back to itself", () => {
+    it("has no value, and leaves the commands in the list", async () => {
+        const loop = () => ({
+            name: "loop", context: { one: { when: "!two", get: () => true }, two: { when: "one", get: () => true }, self: { get: (ctx) => ctx.self === undefined } },
+            commands: [{ id: "loop.go", title: "Go", when: "!one || self", run: () => {} }, { id: "loop.two", title: "Two", when: "two", run: () => {} }],
+        })
+        const { host, kernel } = setup([plugin("workbench"), loop])
+        kernel.enter({ picker: "commands" })
+        await tick()
+        assert.deepEqual([host.labels().includes("Go"), host.logs], [true, []])
+    })
+})
+
 describe("what a condition asks of the open list", () => {
     const conditions = ["isSelecting", "!isSelecting", "isActions", "!isActions", "hasCompletion", "isCompact", "hasQuery"]
     const list = () => ({

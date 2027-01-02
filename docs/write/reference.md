@@ -454,7 +454,7 @@ fails is shown as a problem. It is not asked about an untyped list with `order: 
 ## Context
 
 A getter is `(ctx) => value` or a promise of one, computed at most once per open and only
-when read. With `when`, it is computed only while the clause holds. With `item: true` the
+when read. With `when`, it is computed only while the clause holds. A clause that leads back to its own key finds no value there. With `item: true` the
 getter is `(ctx, item) => value`, computed per item for a clause about a row. Keys the kernel
 sets: `viewItem`, `activePicker`, `hasQuery`, `hasPreviousInput`, `hasCompletion` (Tab can complete the text), `isCompact`, `isActions` (the list is the actions of a row), `isSelecting` (each row has a checkbox), `config.<plugin>.<key>`. All of them work for a key, a row and a section. Keys of `plugins/apps.js`:
 `frontmostApp` (an app item), `frontmostAppID`, `frontmostAppName`, and the item key `appRunning`.

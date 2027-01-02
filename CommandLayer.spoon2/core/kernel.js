@@ -297,10 +297,9 @@ function create(host, options = {}) {
                     reading?.add(key)
                     if (state.values.has(key)) return state.values.get(key)
                     if (state.pending.has(key)) return undefined
-                    if (declaration.when && !when.evaluate(declaration.when, lookup(ctx))) {
-                        state.values.set(key, undefined)
-                        return undefined
-                    }
+                    // Not known while its own condition is read, which may lead back to it.
+                    state.values.set(key, undefined)
+                    if (declaration.when && !when.evaluate(declaration.when, lookup(ctx))) return undefined
                     let value
                     const started = host.now()
                     const taken = () => performance.add(`context key ${key}`, host.now() - started)
@@ -325,6 +324,7 @@ function create(host, options = {}) {
                         contextResolved(ctx, key)
                         return late
                     })
+                    state.values.delete(key)
                     state.pending.set(key, mine)
                     return undefined
                 },
@@ -457,10 +457,7 @@ function create(host, options = {}) {
         }
     }
 
-    // Instant context keys, such as whether a program is there, are read once for each open launcher.
-    /** @type {Map<string, any>} */
-    const instants = new Map()
-
+    // An instant key of any plugin, such as whether a program is there. One of a plugin that is off is in no context.
     function readInstantly(key, entry) {
         try {
             const value = entry.get({})
@@ -471,11 +468,6 @@ function create(host, options = {}) {
         }
     }
 
-    function instantValue(key) {
-        if (!instants.has(key)) instants.set(key, readInstantly(key, contextKeys.get(key)))
-        return instants.get(key)
-    }
-
     // Whether a condition can be judged while a list is drawn. One that a command can make true is not judged then.
     function isInstant(clause, entryOf = (key) => contextKeys.get(key)) {
         const keys = when.keys(clause)
@@ -484,7 +476,7 @@ function create(host, options = {}) {
     const holdsWith = (clause, valueOf) => when.keys(clause).every((key) => valueOf(key) !== undefined) && when.evaluate(clause, valueOf)
 
     // The first condition that does not hold now, of a plugin and of its command.
-    const lacking = (clauses) => clauses.find((clause) => isInstant(clause) && !holdsWith(clause, instantValue))
+    const lacking = (clauses, ctx) => clauses.find((clause) => isInstant(clause) && !holdsWith(clause, (key) => ctx[key]))
     const requiredByPlugin = (name) => plugins.get(name)?.requires ?? []
     const conditionsOf = (command) => [...requiredByPlugin(command.plugin), ...requiredBy(command)].flatMap(when.parts)
 
@@ -689,7 +681,6 @@ function create(host, options = {}) {
         sources.clear()
         described = []
         sourceTexts.clear()
-        instants.clear()
         pickers.clear()
         presenters.clear()
         rankers.clear()
@@ -970,7 +961,7 @@ function create(host, options = {}) {
 
     function needOf(row) {
         const command = commands.get(row.command)
-        return lacking(command ? conditionsOf(command) : requiredByPlugin(pickers.get(row.picker)?.plugin))
+        return lacking(command ? conditionsOf(command) : requiredByPlugin(pickers.get(row.picker)?.plugin), session.ctx)
     }
 
     // What cannot work yet says so and comes last, whatever was typed. A list of named commands keeps its order.
@@ -1366,7 +1357,6 @@ function create(host, options = {}) {
     }
 
     function openSession(ctx) {
-        instants.clear()
         session = { ctx: ctx ?? makeContext(), first: null, level: null, levels: new Set(), resolve: null, closed: false, isOwn: false, invalidated: new Map(), resolved: [], running: 0, asking: null }
         attach(defaultPresenter())
         host.onOpenChange?.(true)
@@ -1772,10 +1762,10 @@ function create(host, options = {}) {
             if (!how.changing) host.alert(text)
         }
         // Said before any question is asked, and looked at again, as a program can come and go.
-        instants.clear()
-        const need = lacking(conditionsOf(command))
-        if (need) { refuse(requires.refusal(need)); return STAY }
         const ctx = current?.ctx ?? how.ctx ?? makeContext()
+        forgetKeys(ctx, [...contextKeys].filter(([, entry]) => entry.instant).map(([key]) => key))
+        const need = lacking(conditionsOf(command), ctx)
+        if (need) { refuse(requires.refusal(need)); return STAY }
         const names = Object.keys(command.args ?? {})
         const values = { ...(given ?? {}) }
         const questions = []
