@@ -20,7 +20,7 @@
 
 "use strict"
 
-const { nameOf, parentOf, withoutSlash } = require("../lib/paths.js")
+const { nameOf, parentOf, shortPath, withoutSlash } = require("../lib/paths.js")
 const { pressing } = require("../lib/press.js")
 const { parseRecent } = require("../lib/spotlight.js")
 const { failedRow, reasonOf } = require("../lib/failed.js")
@@ -34,7 +34,7 @@ const SMALL = 256
 
 function plugin(cl) {
     const press = pressing(cl)
-    const short = (path) => path.startsWith(`${cl.host.home}/`) ? `~${path.slice(cl.host.home.length)}` : path
+    const short = (path) => shortPath(path, cl.host.home)
 
     // Where macOS saves them: its setting `location`, or the desktop while there is none.
     async function folderOf() {

@@ -15,6 +15,7 @@
 
 const { normalizeKey } = require("../core/settings.js")
 const { symbols } = require("../lib/chord.js")
+const { nameOf } = require("../lib/paths.js")
 
 // Long enough to recognise a value, short enough for one line.
 const SHORT = 60
@@ -23,7 +24,6 @@ const SHORT = 60
 const PRIVATE_KEYS = ["clipboard", "selectedText"]
 
 const counted = (count, noun) => `${count} ${noun}${count === 1 ? "" : "s"}`
-const nameOf = (path) => path.replace(/\/+$/, "").split("/").pop() || path
 
 // By code points, which stays quick for a clipboard of megabytes.
 const lengthOf = (text) => counted([...text].length, "character")

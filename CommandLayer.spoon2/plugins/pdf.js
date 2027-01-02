@@ -31,7 +31,7 @@
 
 "use strict"
 
-const { pathsOf } = require("../lib/paths.js")
+const { nameOf, pathsOf } = require("../lib/paths.js")
 
 const PDF = /\.pdf$/i
 // Below this share of what qpdf makes, the pictures are worth drawing anew in a lower resolution.
@@ -51,7 +51,6 @@ function run([from, to, filter]) {
   return pdf.writeToFileWithOptions(to, options) ? "yes" : "no"
 }`
 
-const nameOf = (path) => path.slice(path.lastIndexOf("/") + 1)
 const size = (bytes) => bytes >= 1e6 ? `${(bytes / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1000))} KB`
 
 function plugin(cl) {

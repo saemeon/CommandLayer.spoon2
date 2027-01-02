@@ -88,12 +88,11 @@ const { asker } = require("../lib/fill.js")
 const { page, escapeHtml } = require("../lib/html.js")
 const { reasonOf } = require("../lib/failed.js")
 const { headerOf, pathFrom, scriptReader } = require("../lib/scriptcommands.js")
+const { nameOf, parentOf } = require("../lib/paths.js")
 
 // A program that thinks it writes to a terminal colours its text.
 const COLOUR = new RegExp(`${String.fromCharCode(27)}\\[[\\d;?]*[A-Za-z]`, "g")
 const ARGUMENTS = ["argument1", "argument2", "argument3"]
-const nameOf = (path) => path.slice(path.lastIndexOf("/") + 1)
-const folderOf = (path) => path.slice(0, path.lastIndexOf("/"))
 
 /**
  * Reads the arguments that a script asks for.
@@ -124,7 +123,7 @@ function plugin(cl) {
     }
 
     const rows = () => folders().flatMap((folder) => scriptsIn(folder).map(({ path, title, packageName, icon }) => ({
-        kind: "scriptCommand", id: path, path, label: title, description: `Script command · ${packageName || nameOf(folder.replace(/\/$/, ""))}`, icon, keywords: ["script command", packageName],
+        kind: "scriptCommand", id: path, path, label: title, description: `Script command · ${packageName || nameOf(folder)}`, icon, keywords: ["script command", packageName],
         command: "scriptcommands.run", args: { script: path },
     })))
 
@@ -164,7 +163,7 @@ function plugin(cl) {
             // A question that was left runs nothing, and the commands after it neither.
             if (!values) return { code: -1, stdout: "", stderr: "" }
         }
-        const folder = folderOf(path)
+        const folder = parentOf(path)
         const result = await cl.exec(program, [...options, path, ...values], { cwd: currentDirectoryPath ? pathFrom(cl.host, folder, currentDirectoryPath) : folder })
         if (result.code !== 0) {
             cl.alert(`Failed: ${title}\n${reasonOf(result)}`)

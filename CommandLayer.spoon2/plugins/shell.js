@@ -124,6 +124,7 @@ const { fill, fillArgs, fillShell, asker, keysOf, questionsOf, Left } = require(
 const { page, escapeHtml } = require("../lib/html.js")
 const { reasonOf, failedRow } = require("../lib/failed.js")
 const { jsonRows } = require("../lib/jsonrows.js")
+const { nameOf, withoutSlash } = require("../lib/paths.js")
 
 // The element after `zsh -c` is a command line too, so a value in it is one quoted word.
 const isLine = (cmd, index) => index > 1 && /(^|\/)(ba|da|k|z)?sh$/.test(String(cmd[0])) && /^-[a-z]*c$/.test(String(cmd[index - 1]))
@@ -220,9 +221,9 @@ function plugin(cl) {
 
     // A path is a file or folder with its actions, anything else a text.
     function lineRow(line) {
-        const path = /^~?\//.test(line) ? cl.host.expand(line).replace(/(.)\/$/, "$1") : ""
+        const path = /^~?\//.test(line) ? withoutSlash(cl.host.expand(line)) : ""
         if (!path || !cl.host.fs.exists(path)) return { kind: "shellLine", id: line, text: line, label: line }
-        return { kind: cl.host.fs.isDirectory(path) ? "folder" : "file", id: path, path, label: path.slice(path.lastIndexOf("/") + 1) || path, description: line, icon: { file: path } }
+        return { kind: cl.host.fs.isDirectory(path) ? "folder" : "file", id: path, path, label: nameOf(path), description: line, icon: { file: path } }
     }
 
     /** A row that the program describes itself. Each part is taken by its name, so that it cannot say what the row runs. */

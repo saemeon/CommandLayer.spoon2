@@ -22,6 +22,8 @@
 
 "use strict"
 
+const { nameOf, parentOf, shortPath, withoutSlash } = require("../lib/paths.js")
+
 // Shorter text is on too many lines to be of use.
 const MIN_LENGTH = 3
 
@@ -31,10 +33,6 @@ const LINES_AFTER = 40
 
 // Stands between the path, the line number and the text. A colon can be in a file's name.
 const SEPARATOR = "\x1f"
-
-const withoutSlash = (path) => path.length > 1 ? path.replace(/\/+$/, "") : path
-const nameOf = (path) => path.slice(path.lastIndexOf("/") + 1)
-const parentOf = (path) => path.slice(0, path.lastIndexOf("/")) || "/"
 
 /**
  * The arguments rg takes to find a text, as it is written, in files and folders.
@@ -70,7 +68,7 @@ function parseMatches(stdout, limit) {
 }
 
 function plugin(cl) {
-    const short = (path) => path === cl.host.home || path.startsWith(`${cl.host.home}/`) ? `~${path.slice(cl.host.home.length)}` : path
+    const short = (path) => shortPath(path, cl.host.home)
     const notice = (label, description) => ({ label, description, enabled: false })
 
     // Folders of the setting come before the projects and files the question also lists.

@@ -15,6 +15,8 @@
 
 "use strict"
 
+const { shortPath } = require("../lib/paths.js")
+
 const BUNDLE = "com.github.wez.wezterm"
 const PATHS = ["/opt/homebrew/bin/wezterm", "/usr/local/bin/wezterm", "/Applications/WezTerm.app/Contents/MacOS/wezterm"]
 // Without the flag `wezterm cli` starts a background server when it reaches no window.
@@ -57,7 +59,7 @@ function plugin(cl) {
 
     const program = () => PATHS.find((path) => cl.host.fs.exists(path))
     const isRunning = () => cl.host.applications.running().some((app) => app.id === BUNDLE)
-    const short = (path) => path === cl.host.home || path.startsWith(`${cl.host.home}/`) ? `~${path.slice(cl.host.home.length)}` : path
+    const short = (path) => shortPath(path, cl.host.home)
 
     // The panes of the last read are shown at once; a read lands late and redraws.
     async function read(bin) {

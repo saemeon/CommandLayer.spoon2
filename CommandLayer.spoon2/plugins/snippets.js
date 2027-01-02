@@ -68,6 +68,7 @@ const jsonc = require("../lib/jsonc.js")
 const lib = require("../lib/snippets.js")
 const { fill, asker } = require("../lib/fill.js")
 const { pressing } = require("../lib/press.js")
+const { nameOf } = require("../lib/paths.js")
 
 // https://github.com/treyg/hs2-spoons: it replaces a trigger while you type, and holds its texts by trigger.
 const SPOON = "Snippets"
@@ -105,7 +106,6 @@ const LOOKS = 25
 // Each step back is a key, so a long way is left to the person.
 const MOST_STEPS = 500
 
-const nameOf = (path) => path.slice(path.lastIndexOf("/") + 1)
 const textOf = (value) => typeof value === "object" && value !== null ? value.text ?? value.url ?? value.path : value
 
 function short(text) {

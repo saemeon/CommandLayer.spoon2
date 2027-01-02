@@ -30,6 +30,8 @@
 
 "use strict"
 
+const { nameOf } = require("../lib/paths.js")
+
 const QUERY = 'kMDItemContentType == "com.apple.application-bundle"'
 
 /**
@@ -51,7 +53,7 @@ function parseApplications(stdout) {
         apps.push({
             path,
             id: known(values.kMDItemCFBundleIdentifier),
-            name: (known(values.kMDItemDisplayName) ?? path.slice(path.lastIndexOf("/") + 1)).replace(/\.app$/, ""),
+            name: (known(values.kMDItemDisplayName) ?? nameOf(path)).replace(/\.app$/, ""),
             lastUsed: known(values.kMDItemLastUsedDate),
         })
     }
@@ -111,7 +113,7 @@ function plugin(cl) {
     const row = (app, isRunning) => ({
         kind: "app", id: app.id ?? app.path, label: app.name, path: app.path,
         description: isRunning ? "Running" : undefined,
-        keywords: [app.path.slice(app.path.lastIndexOf("/") + 1).replace(/\.app$/, ""), app.id ?? ""].filter((word) => word && word !== app.name),
+        keywords: [nameOf(app.path).replace(/\.app$/, ""), app.id ?? ""].filter((word) => word && word !== app.name),
         icon: app.id ? { app: app.id } : { file: app.path },
         command: "apps.open",
     })

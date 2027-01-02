@@ -25,6 +25,7 @@
 
 const { askCommand } = require("../lib/ask.js")
 const { failedRow } = require("../lib/failed.js")
+const { shortPath } = require("../lib/paths.js")
 
 // Of a link's text the app keeps this many characters.
 const LINK_MAX = 14000
@@ -80,7 +81,7 @@ function plugin(cl) {
         const rank = ({ status }) => order.indexOf(status) === -1 ? 0 : order.indexOf(status)
         return sessions.sort((a, b) => rank(a) - rank(b) || (b.startedAt ?? 0) - (a.startedAt ?? 0)).map(({ sessionId, name, cwd = "", status, pid, kind }) => {
             const app = apps.get(pid)
-            const folder = cwd.startsWith(`${cl.host.home}/`) ? `~${cwd.slice(cl.host.home.length)}` : cwd
+            const folder = shortPath(cwd, cl.host.home)
             return {
                 kind: "claudeSession", id: sessionId, label: name || folder || sessionId, path: cwd, app, background: kind !== "interactive",
                 description: [STATES[status] ?? status, folder, app?.slice(app.lastIndexOf("/") + 1, -4)].filter(Boolean).join(" · "),

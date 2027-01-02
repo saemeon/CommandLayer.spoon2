@@ -4,6 +4,7 @@
 "use strict"
 
 const { dateText, hasHoles } = require("./fill.js")
+const { nameOf, parentOf } = require("./paths.js")
 
 const isObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value)
 const isTextOrLines = (value) => typeof value === "string" || (Array.isArray(value) && value.every((each) => typeof each === "string"))
@@ -201,10 +202,9 @@ function valueOf(name, { now, random = Math.random, file }) {
     if (DATES[name]) return dateText(now, "", DATES[name])
     if (OTHERS[name]) return OTHERS[name](now, random)
     if (!FILE.includes(name) || !file) return undefined
-    const folder = file.slice(0, file.lastIndexOf("/")) || "/"
-    const last = (path) => path.slice(path.lastIndexOf("/") + 1)
-    const dot = last(file).lastIndexOf(".")
-    return { TM_FILENAME: last(file), TM_FILENAME_BASE: dot <= 0 ? last(file) : last(file).slice(0, dot), TM_DIRECTORY: folder, TM_DIRECTORY_BASE: last(folder), TM_FILEPATH: file }[name]
+    const [own, folder] = [nameOf(file), parentOf(file)]
+    const dot = own.lastIndexOf(".")
+    return { TM_FILENAME: own, TM_FILENAME_BASE: dot <= 0 ? own : own.slice(0, dot), TM_DIRECTORY: folder, TM_DIRECTORY_BASE: nameOf(folder), TM_FILEPATH: file }[name]
 }
 
 /**
@@ -318,7 +318,7 @@ function fitsPattern(pattern, path) {
         if (part.length > 1) return `(?:${part.slice(1, -1).split(",").map((each) => each.replace(/[.+^$()|[\]\\?{}]/g, "\\$&").replace(/\*/g, "[^/]*")).join("|")})`
         return part.replace(/[.+^$()|[\]\\{}]/, "\\$&")
     })
-    return new RegExp(`^${source}$`).test(pattern.includes("/") ? path : path.slice(path.lastIndexOf("/") + 1))
+    return new RegExp(`^${source}$`).test(pattern.includes("/") ? path : nameOf(path))
 }
 
 /** Whether a snippet is for a file, by its `include` and `exclude`. */

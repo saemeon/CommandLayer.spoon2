@@ -16,6 +16,7 @@
 "use strict"
 
 const { page, table, escapeHtml } = require("../lib/html.js")
+const { nameOf } = require("../lib/paths.js")
 
 const DATA = /\.(csv|tsv|parquet|json|jsonl|ndjson)(\.gz)?$/i
 const SHOWN = 50
@@ -40,7 +41,7 @@ function plugin(cl) {
 
     async function describe({ file }) {
         const path = cl.host.expand(file.path ?? file)
-        const name = path.slice(path.lastIndexOf("/") + 1)
+        const name = nameOf(path)
         cl.alert(`Reading ${name}`)
         const from = `FROM ${sqlPath(path)}`
         const [columns, rows] = await Promise.all([ask(`SUMMARIZE SELECT * ${from}`), ask(`SELECT * ${from} LIMIT ${SHOWN}`)])

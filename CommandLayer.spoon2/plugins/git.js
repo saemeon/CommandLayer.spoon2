@@ -25,6 +25,7 @@
 "use strict"
 
 const { failedRow } = require("../lib/failed.js")
+const { nameOf } = require("../lib/paths.js")
 
 // How long the list of your own repositories is kept, in seconds.
 const OWN_REPOSITORIES_SECONDS = 300
@@ -42,7 +43,6 @@ function parseRepository(url) {
 
 const isUrl = (repository) => repository.includes("://") || repository.startsWith("git@")
 const repositoryName = (repository) => /([^/:]+)$/.exec(repository.replace(/\.git$/, ""))?.[1] ?? repository
-const nameOf = (path) => path.replace(/\/+$/, "").slice(path.replace(/\/+$/, "").lastIndexOf("/") + 1) || path
 
 /**
  * Reads the repositories `gh --json` prints as rows of a question.

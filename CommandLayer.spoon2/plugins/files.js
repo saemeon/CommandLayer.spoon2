@@ -106,7 +106,7 @@
 "use strict"
 
 const { fillWhole } = require("../lib/fill.js")
-const { nameOf, parentOf, pathsOf, withoutSlash } = require("../lib/paths.js")
+const { nameOf, parentOf, pathsOf, shortPath, withoutSlash } = require("../lib/paths.js")
 const { parseRecent } = require("../lib/spotlight.js")
 const { failedRow } = require("../lib/failed.js")
 
@@ -162,7 +162,7 @@ function searchArgs(query, root) {
 function nearestFirst(paths, name) {
     const wanted = name.toLowerCase()
     return paths.map((path) => {
-        const own = path.slice(path.lastIndexOf("/") + 1).toLowerCase()
+        const own = nameOf(path).toLowerCase()
         return { path, fit: own === wanted ? 0 : own.startsWith(wanted) ? 1 : 2, depth: path.split("/").length }
     }).sort((a, b) => a.fit - b.fit || a.depth - b.depth).map(({ path }) => path)
 }
@@ -207,7 +207,7 @@ function plugin(cl) {
     let recent = null
     let reading = null
 
-    const short = (path) => path.startsWith(`${cl.host.home}/`) ? `~${path.slice(cl.host.home.length)}` : path
+    const short = (path) => shortPath(path, cl.host.home)
 
     const row = (path, kind) => ({
         kind, id: path, path, label: nameOf(path), description: short(path), icon: { file: path }, command: "files.open",

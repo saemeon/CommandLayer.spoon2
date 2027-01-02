@@ -25,12 +25,12 @@
 
 "use strict"
 
+const { nameOf } = require("../lib/paths.js")
+
 const TITLE = "Obsidian"
 const APP = "/Applications/Obsidian.app"
 // Obsidian's own list of the vaults: `{ vaults: { <id>: { path, ts, open } } }`.
 const VAULTS = "~/Library/Application Support/obsidian/obsidian.json"
-
-const nameOf = (path) => path.slice(path.lastIndexOf("/") + 1)
 
 /**
  * Reads Obsidian's list of vaults.

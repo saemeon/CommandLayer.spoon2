@@ -39,7 +39,7 @@
 
 "use strict"
 
-const { pathsOf } = require("../lib/paths.js")
+const { nameOf, parentOf, pathsOf } = require("../lib/paths.js")
 
 // Not ".ts", which is TypeScript more often than a video.
 const VIDEO = /\.(mp4|m4v|mov|mkv|webm|avi|mpe?g|m2ts|mts|wmv|flv|3gp|ogv)$/i
@@ -52,7 +52,6 @@ const LARGEST_GIF = 2000
 // The bright colours of an HDR video of a phone would turn grey in a file that has none.
 const COLOURS = "scale=out_color_matrix=bt709:out_primaries=bt709:out_transfer=bt709:out_range=tv"
 
-const nameOf = (path) => path.slice(path.lastIndexOf("/") + 1)
 const size = (bytes) => bytes >= 1e6 ? `${(bytes / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1000))} KB`
 const isGifSize = (pixels) => Number.isInteger(pixels) && pixels >= 16 && pixels <= LARGEST_GIF
 const pixelsOf = (text) => /^\d+$/.test(text) ? Number(text) : NaN
@@ -135,9 +134,9 @@ function plugin(cl) {
 
     // Everything is written in a temporary folder, so that nothing half made is ever beside the video.
     async function inTemporaryFolder(path, work) {
-        const place = path.slice(0, path.lastIndexOf("/")) || "/"
+        const place = parentOf(path)
         // Said now, and not after a long job.
-        if ((await cl.exec("/bin/test", ["-w", place])).code !== 0) throw new Error(`nothing can be saved in ${nameOf(place) || place}`)
+        if ((await cl.exec("/bin/test", ["-w", place])).code !== 0) throw new Error(`nothing can be saved in ${nameOf(place)}`)
         const folder = (await cl.exec("/usr/bin/mktemp", ["-d", "-t", "commandlayer-video"])).stdout.trim()
         if (!folder) throw new Error("there is no place for a temporary file")
         try { return await work(path, folder) } finally { await cl.exec("/bin/rm", ["-r", folder]) }

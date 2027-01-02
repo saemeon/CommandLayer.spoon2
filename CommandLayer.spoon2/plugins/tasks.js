@@ -121,6 +121,7 @@ const { reasonOf } = require("../lib/failed.js")
 const { symbolFor } = require("./codicons.js")
 const { textRows } = require("../lib/textrows.js")
 const lib = require("../lib/tasks.js")
+const { nameOf, parentOf } = require("../lib/paths.js")
 
 const FILE = "tasks.json"
 const TEMPLATE = `// Your own tasks, in the form of VS Code's tasks.json. Each is a command of Command Layer:
@@ -169,8 +170,6 @@ const LOOK_SECONDS = 0.5
 const MANAGERS = { "pnpm-lock.yaml": "pnpm", "yarn.lock": "yarn", "bun.lockb": "bun", "bun.lock": "bun" }
 
 const SYMBOLS = { open: "link", commandLayer: "bolt" }
-const nameOf = (path) => path.slice(path.lastIndexOf("/") + 1)
-const parentOf = (path) => path.slice(0, path.lastIndexOf("/")) || "/"
 const lastLine = (text) => text.split("\n").filter((line) => line.trim() !== "").pop() ?? ""
 // What an answer of a list or a command is in a task: an item stands for its text, address, path or name.
 const answerText = (answer) => {

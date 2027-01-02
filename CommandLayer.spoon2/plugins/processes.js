@@ -18,6 +18,8 @@
 
 "use strict"
 
+const { nameOf } = require("../lib/paths.js")
+
 const COLUMNS = "pid=,pcpu=,time=,rss=,comm="
 
 // Two reads closer together than this measure little.
@@ -44,7 +46,7 @@ function parseProcesses(stdout) {
             cpu: number(cpu),
             seconds: time.split(":").reduce((sum, part) => sum * 60 + number(part), 0),
             mb: Math.floor(Number(rss) / 1024),
-            name: command.slice(command.lastIndexOf("/") + 1) || command,
+            name: nameOf(command),
             command,
         })
     }

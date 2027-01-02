@@ -24,7 +24,7 @@
 
 "use strict"
 
-const { pathsOf } = require("../lib/paths.js")
+const { nameOf, pathsOf } = require("../lib/paths.js")
 
 const PICTURE = /\.(png|jpe?g|heic|heif|webp|avif|tiff?|gif|bmp|jp2|psd)$/i
 /** @type {Record<string, { format: string, extension: string, same: RegExp }>} */
@@ -37,7 +37,6 @@ const FORMATS = {
 const TURNS = { "To the Right": 90, "To the Left": 270, "Upside Down": 180 }
 const LARGEST = 20000
 
-const nameOf = (path) => path.slice(path.lastIndexOf("/") + 1)
 const isSize = (size) => Number.isInteger(size) && size >= 1 && size <= LARGEST
 // What a command returns that made nothing, or not all of it: a sequence stops there.
 const FAILED = { code: 1 }

@@ -17,6 +17,7 @@
 "use strict"
 
 const zoxide = require("../lib/zoxide.js")
+const { nameOf, shortPath } = require("../lib/paths.js")
 
 // An app is a folder on disk too, so a path counts only from an item of one of these kinds.
 const FOLDER_KINDS = ["folder", "project"]
@@ -25,7 +26,7 @@ function plugin(cl) {
     // The first rows wait for zoxide, so only a later change needs another draw.
     const visited = zoxide.reader(cl, (answer, before) => { if (before) cl.invalidate("zoxide") })
 
-    const short = (path) => path === cl.host.home || path.startsWith(`${cl.host.home}/`) ? `~${path.slice(cl.host.home.length)}` : path
+    const short = (path) => shortPath(path, cl.host.home)
     // Shown whatever is typed: with no folders there is nothing to match.
     const notice = (label, description) => ({ label, description, enabled: false, alwaysShow: true })
 
@@ -34,7 +35,7 @@ function plugin(cl) {
         if (code === 127) return [notice("zoxide is not installed", "It ranks the folders you visit: brew install zoxide")]
         if (code !== 0) return [notice(stderr.trim().split("\n")[0] || `zoxide ended with ${code}`, "zoxide gave no folders")]
         return folders.map((path) => ({
-            kind: "folder", id: path, path, label: path.slice(path.lastIndexOf("/") + 1) || path, description: short(path),
+            kind: "folder", id: path, path, label: nameOf(path), description: short(path),
             // zoxide matches on the whole path, so a parent folder finds a row here too.
             keywords: [short(path)], icon: { file: path }, command: "zoxide.open",
         }))

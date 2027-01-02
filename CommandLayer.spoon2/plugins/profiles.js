@@ -75,6 +75,7 @@ const { TOOLS, laidOver, has } = require("../lib/liketools.js")
 const profilefile = require("../lib/profilefile.js")
 const { readTasks, factsOf } = require("../lib/tasks.js")
 const { textRows } = require("../lib/textrows.js")
+const { withoutSlash } = require("../lib/paths.js")
 const { FOR_ALL, withShared } = require("../core/settings.js")
 
 const DEFAULT = "Default"
@@ -277,7 +278,7 @@ module.exports = (cl) => {
         } catch (error) {
             return fail(error.message)
         }
-        const parent = cl.host.expand(folder.path ?? folder).replace(/(.)\/$/, "$1")
+        const parent = withoutSlash(cl.host.expand(folder.path ?? folder))
         const path = `${parent}/${freeName(profile, (name) => !cl.host.fs.exists(`${parent}/${name}${profilefile.EXTENSION}`))}${profilefile.EXTENSION}`
         const { code } = await cl.exec("/bin/sh", ["-c", WRITE_NEW, "sh", path], { input: text })
         if (code !== 0) return fail(`${path} could not be written`)

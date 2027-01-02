@@ -19,10 +19,10 @@
 
 "use strict"
 
+const { withoutSlash } = require("../lib/paths.js")
+
 const STEP_SECONDS = 0.1
 const TRIES = 20
-
-const withoutSlash = (path) => path.length > 1 ? path.replace(/\/$/, "") : path
 
 module.exports = (cl) => {
     const wait = () => new Promise((resolve) => { cl.host.after(STEP_SECONDS, () => resolve(undefined)) })
