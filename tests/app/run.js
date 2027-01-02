@@ -3,7 +3,11 @@
 // it and no window. It takes neither the keyboard nor the screen, and leaves the person's launcher
 // and files alone. It needs `hs2`, Hammerspoon 2's command line tool.
 //
+// With `--keys` it runs the checks on keys with real keys, in the real window. A dialog asks the
+// person at this Mac first, each time, and no answer means no. ctrl+c here ends it early.
+//
 // Usage: npm run test:app [-- <word of a check's name>]
+//        npm run test:keys [-- <word of a check's name>]
 
 "use strict"
 
@@ -12,6 +16,8 @@ const os = require("node:os")
 const path = require("node:path")
 const { execFileSync, spawn, spawnSync } = require("node:child_process")
 
+const words = process.argv.slice(2)
+const keys = words.includes("--keys")
 // A check that fails waits five seconds first, and there are more than forty.
 const LONGEST = 240_000
 
@@ -90,11 +96,16 @@ makeRepository(path.join(dir, "files/repository"))
 makePictures(path.join(dir, "files"))
 // A program that listens on a port, for a check to find and to quit. It ends by itself after the run.
 const listener = spawn(process.execPath, ["-e", `require("node:http").createServer().listen(0, "127.0.0.1", function () { require("node:fs").writeFileSync(${JSON.stringify(path.join(dir, "port.json"))}, String(this.address().port)) })`], { stdio: "ignore" })
-fs.writeFileSync(path.join(dir, "only.json"), JSON.stringify(process.argv[2] ?? ""))
+fs.writeFileSync(path.join(dir, "asked.json"), JSON.stringify({ keys, only: words.find((word) => word !== "--keys") ?? "" }))
 
 const result = path.join(dir, "result.json")
 const started = Date.now()
 execFileSync("hs2", ["--no-prompt"], { input: `require(${JSON.stringify(path.join(dir, "tests/app/inside.js"))})\n`, stdio: ["pipe", "ignore", "inherit"], timeout: 10_000 })
+if (keys) {
+    console.log("A dialog on this Mac asks whether the checks may take the keyboard.")
+    // Hammerspoon sees the file before its next key, and closes its own things first.
+    process.on("SIGINT", () => fs.writeFileSync(path.join(dir, "stop"), ""))
+}
 const timer = setInterval(() => {
     const isDone = fs.existsSync(result)
     if (!isDone && Date.now() - started < LONGEST) return

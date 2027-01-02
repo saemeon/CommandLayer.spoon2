@@ -518,4 +518,10 @@ the field. They press no real key; `tests/app/keys.js` has the checks that are a
 front: `editor.write(text, [from, to])` selects a part of a text, `system.paste` replaces it, and `editor.read()` gives the
 result. With the plugin `voice` loaded, `host.say("open Safari")` is what the Spoon VoiceInput would have heard, and
 `host.listening` has the options it was given, or null while nothing listens. `files` in the options of `launch` writes
-files of the person, such as a snippet, and `load()` reads the settings again after a check has changed them.
+files of the person, such as a snippet, and `await load()` reads the settings again after a check has changed them.
+
+`npm run test:keys` runs the checks of `tests/app/keys.js` with real keys in the real window, and those of
+`tests/app/realkeys.js`, which need it. So a check in `keys.js` has to work with both, and awaits `editor.write`. It takes
+the keyboard for about a minute, and a dialog on the Mac asks for that each time. Nothing skips the dialog, and no answer
+means no. An agent never answers it: only the person at the Mac does. A file of the checks in TextEdit stays in front; the
+run stops when another app or document comes there, at `ctrl+alt+escape`, and at ctrl+c in the terminal.

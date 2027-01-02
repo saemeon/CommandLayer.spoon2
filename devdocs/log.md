@@ -2152,3 +2152,10 @@ heard right. Four lines left the on-screen list and nine are shorter. Checks wit
 
 ## [2027-01-02] done | Examples for 78 plugins, and an order for the page Extensions
 Each plugin that shows something in the launcher's list has an example, with made-up data in `tools/examples/`. Left out are those without a list or with one dull row: terminal, tailscale, rerun, hammerspoon, selection, imdb, qrcode, media, screenshots, voice, textcapture, largetype, say, menubar. The page Extensions shows first the six to start with (`FIRST` in `tools/generate-site.js`, the owner's choice: short, with Screen Effects), then the six Spoons with the most stars, one for each author, then all others.
+
+## [2027-01-02] decision | Real keys only after a dialog, each time
+Owner: "i always have to approve that this runs". `npm run test:keys` asks in a dialog on the Mac, with No as the first button and
+as no answer, and there is no option that skips it. It is kept in `tests/app/`, so the Spoon that people install has nothing of it.
+The keys go nowhere else: a file of the checks in TextEdit is in front, and this is looked up before each letter. It guards against a
+run nobody asked for, not against a program that can control Hammerspoon already. Built and started without a key; its first run
+is the owner's.
