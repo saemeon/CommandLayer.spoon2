@@ -77,7 +77,7 @@ module.exports = {
         if (each > 150) fail(`an arrow key took ${Math.round(each)} ms`)
     },
 
-    "real keys: Fix Spelling replaces the selection, and cmd+z brings it back": async ({ launch, until, needs, mac }) => {
+    "real keys: Fix Spelling shows a suggestion, return puts it in place, and cmd+z brings the old text back": async ({ launch, until, needs, mac }) => {
         needs("Apple's language model", mac.hasProgram("fm"))
         const { host, open, type, press, editor } = launch(["workbench", "selection", "rewrite"], { runs: ["rewrite.text"] })
         const fix = async () => {
@@ -85,18 +85,22 @@ module.exports = {
             await type("fix spelling")
             await until("the command", () => onTop(host, "fix spelling"))
             await press("return")
+            await until("the suggestion", () => host.labels()[0] === "I have two apples.", 20)
         }
         const before = "I has two aples."
         await editor.write(before)
         await fix()
-        await until("the right text", () => editor.read() === "I have two apples.", 20)
+        equal(editor.read(), before)
+        await press("return")
+        await until("the right text", () => editor.read() === "I have two apples.")
         await editor.press(["cmd"], "z")
         await until("the old text", () => editor.read() === before)
-        // Something else is selected while it works, so nothing is pasted over it.
+        // Something else is selected before it is accepted, so nothing is pasted over it.
         await editor.write(before)
         await fix()
         await editor.write("something else")
-        await until("a word on it", () => host.alerts.length, 20)
+        await press("return")
+        await until("a word on it", () => host.alerts.length)
         equal(editor.read(), "something else")
     },
 

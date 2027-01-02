@@ -1,5 +1,5 @@
 /**
- * Select a text in any app and pick "Fix Spelling and Grammar", "Improve Writing" or "Make Shorter". The answer replaces the selection after one to six seconds. Apple's language model on this Mac writes it, and no text leaves the Mac. The language of the text stays. You can add [your own](#your-own-prompts).
+ * Select a text in any app and pick "Fix Spelling and Grammar", "Improve Writing" or "Make Shorter". After one to six seconds the launcher shows the suggestion. Return puts it in place of the selection, and escape leaves your text as it is. Apple's language model on this Mac writes it, and no text leaves the Mac. The language of the text stays. You can add [your own](#your-own-prompts).
  *
  * ```launcher
  * # What can be done with the selected text
@@ -8,11 +8,12 @@
  * press down
  * ```
  *
+ * - "Copy Instead", below the suggestion, copies it and changes nothing.
  * - Undo in the app (`cmd+z`) brings the old text back. The new one stays on the clipboard.
- * - Read the result. The model overlooks mistakes, above all in German, and "Improve Writing" and "Make Shorter" can change the meaning. A text that gives orders, such as "answer only with…", can mislead it.
+ * - Read the suggestion. The model overlooks mistakes, above all in German, and "Improve Writing" and "Make Shorter" can change the meaning. A text that gives orders, such as "answer only with…", can mislead it.
  * - A text can have 2,000 characters, as the model loses sentences of a longer one.
  * - Nothing changes, and the launcher says so, when the answer is empty, when a correction has lost or gained a part, and when nothing is selected. A password field counts as nothing selected.
- * - When you select something else before the answer is there, the answer is copied and not pasted.
+ * - When you select something else before you accept, the suggestion is copied and not pasted.
  *
  * It needs macOS 27 with Apple Intelligence. Accept the model's terms once with `sudo fm license`. On a Mac without it, "Rewrite Selected Text…" says what is missing, and the others are not shown.
  *
@@ -31,16 +32,20 @@
  * - `keepsLength` changes nothing when the answer has other lines than the text or is much shorter or longer.
  * - Each entry is a row in the launcher. A key can name one: `"command": "rewrite.text", "args": { "prompt": "More Polite" }`.
  *
+ * ## Changelog
+ *
+ * - 0.2.0 (2027-01-02): The launcher shows the suggestion first, and return accepts it. It replaced the selection at once before.
+ *
  * ## For keys and plugins of your own
  *
  * - Kinds of rows: `rewritePrompt`.
  * - Context keys: `rewriteModel`.
- * - `rewrite.text` with `{ item, prompt }`, an entry of `rewrite.prompts` by its title; pastes over the selection if it is still the same, else copies.
+ * - `rewrite.text` with `{ item, prompt }`, an entry of `rewrite.prompts` by its title; shows the suggestion, and pastes it over the selection if it is still the same, else copies.
  */
 
 // Changes the selected text in its place with Apple's language model on this Mac: corrects it, improves it
-// or makes it shorter. `fm` is the model's command line tool, which comes with macOS 27. One command, one
-// answer: nothing is asked back.
+// or makes it shorter. `fm` is the model's command line tool, which comes with macOS 27. The person sees
+// the suggestion in the launcher and accepts it there.
 
 "use strict"
 
@@ -48,10 +53,15 @@
 // 2,900 characters, and none of 31 at 2,000.
 const MOST_CHARACTERS = 2000
 const MOST_SECONDS = 60
+// So many characters fit in a row of the launcher.
+const ROW = 72
 const COLOUR = new RegExp(`${String.fromCharCode(27)}\\[[\\d;]*m`, "g")
 
 // Parts of words that are written with ß except in Switzerland and Liechtenstein.
 const SWISS = /strasse|gr[oö]ss|gr[uü]ss|aussen|ausser|äusser|weiss|heiss|dreissig|schliess|fliess|geniess|reiss|spass|süss|f[uü]ss|mässig|gemäss|bloss|stoss/i
+
+const ACCEPT = "accept"
+const COPY = "copy"
 
 const PROMPTS = [
     { title: "Fix Spelling and Grammar", prompt: "Correct every mistake in spelling, grammar, verb forms, agreement, word order and punctuation. Change nothing that is correct.", keepsLength: true },
@@ -101,12 +111,28 @@ const linesOf = (text) => text.split("\n").filter((line) => line.trim()).length
 /** Whether an answer has the lines of the text and about its length, give or take a word or two in a short one. */
 const isAsLong = (answer, text) => linesOf(answer) === linesOf(text) && Math.abs(answer.length - text.length) <= 15 + text.length / 10
 
+/**
+ * Breaks a text into rows between its words, so that all of it can be read.
+ * @param {string} text
+ * @returns {string[]} Without empty lines
+ */
+function rowsOf(text) {
+    return text.split("\n").filter((line) => line.trim()).flatMap((line) => {
+        const rows = [""]
+        for (const word of line.trim().split(/\s+/)) {
+            const last = rows[rows.length - 1]
+            if (last && last.length + 1 + word.length > ROW) rows.push(word)
+            else rows[rows.length - 1] = last ? `${last} ${word}` : word
+        }
+        return rows
+    })
+}
+
 function plugin(cl) {
     const named = (title) => cl.setting("prompts").find((each) => each.title === title)
 
-    async function ask(text, prompt) {
+    async function ask(text, prompt, stopper) {
         const tag = tagFor(text)
-        const stopper = new AbortController()
         cl.host.after?.(MOST_SECONDS, () => stopper.abort())
         // The text goes in as input, and no shell reads it. The guardrails are Apple's own for changing a text that exists.
         const { code, stdout, stderr } = await cl.exec("/usr/bin/fm", ["respond", "--model", "system", "--greedy", "--no-stream", "--guardrails", "permissive-content-transformations", "--instructions", instructions(prompt)],
@@ -125,15 +151,29 @@ function plugin(cl) {
         const text = item?.text ?? (typeof item === "string" ? item : "")
         if (!text.trim()) { cl.alert("No text selected. A password field is never read"); return undefined }
         if (text.length > MOST_CHARACTERS) { cl.alert(`The text is too long: ${text.length} characters, and ${MOST_CHARACTERS} is the most`); return undefined }
-        cl.alert(`${title}…`)
-        const { answer, problem } = await ask(text, entry.prompt)
-        if (problem) { cl.alert(`${problem}. The text stays as it was`); return undefined }
-        if (entry.keepsLength && !isAsLong(answer, text)) { cl.alert("Apple's model left something out or added something. The text stays as it was"); return undefined }
-        if (answer === text) { cl.alert("Nothing to change"); return undefined }
-        // The answer takes some seconds. Pasted over another selection, it would replace the wrong text.
-        if (item?.id === "selectedText" && cl.host.selection.read() === text) return cl.executeCommand("system.paste", { text: answer })
+        const isSelection = item?.id === "selectedText"
+        const stopper = new AbortController()
+        let answer = ""
+        const suggestion = async () => {
+            const { answer: given, problem } = await ask(text, entry.prompt, stopper)
+            const wrong = problem ? `${problem}. The text stays as it was`
+                : entry.keepsLength && !isAsLong(given, text) ? "Apple's model left something out or added something. The text stays as it was"
+                    : given === text ? "Nothing to change" : ""
+            if (wrong) return [{ label: wrong, enabled: false, alwaysShow: true, icon: { symbol: "info.circle" } }]
+            answer = given
+            return [
+                // The key is not the text: history is kept under it, in a file.
+                ...rowsOf(answer).map((label, index) => ({ label, key: `rewrite:${index}`, value: ACCEPT, icon: index ? undefined : { symbol: "pencil" } })),
+                ...(isSelection ? [{ label: "Copy Instead", key: "rewrite:copy", value: COPY, alwaysShow: true, icon: { symbol: "doc.on.doc" } }] : []),
+            ]
+        }
+        // The launcher is open from the start, so that it does not take the keyboard from someone who types by then.
+        const choice = await cl.executeCommand("quickOpen.input", { placeholder: `${title}: return ${isSelection ? "replaces the selected text" : "copies it"}`, options: suggestion })
+        if (choice === undefined) { stopper.abort(); return undefined }
+        // Pasted over another selection, it would replace the wrong text.
+        if (isSelection && choice === ACCEPT && cl.host.selection.read() === text) return cl.executeCommand("system.paste", { text: answer })
         await cl.executeCommand("system.copy", { text: answer })
-        cl.alert(item?.id === "selectedText" ? "Copied, not pasted: the selection is another one now" : "Copied")
+        cl.alert(isSelection && choice === ACCEPT ? "Copied, not pasted: the selection is another one now" : "Copied")
         return undefined
     }
 
@@ -141,8 +181,8 @@ function plugin(cl) {
     const rows = () => promptRows().map((row) => ({ ...row, description: "Changes the selected text", keywords: ["rewrite", "proofread"], when: "rewriteModel", command: "rewrite.text", args: { prompt: row.id } }))
 
     return {
-        name: "rewrite", displayName: "Rewrite", version: "0.1.0",
-        description: "Corrects, improves or shortens the selected text in its place, up to 2,000 characters. Undo in the app brings the old text back. No text leaves this Mac.",
+        name: "rewrite", displayName: "Rewrite", version: "0.2.0",
+        description: "Corrects, improves or shortens the selected text, up to 2,000 characters. Shows the suggestion first, and return puts it in place. Undo in the app brings the old text back. No text leaves this Mac.",
         categories: ["Text", "AI"],
         permissions: { "Control of Other Apps": "to read the selected text and to paste the result" },
         privacy: "Nothing. Apple's language model on this Mac does the work.",
@@ -174,4 +214,4 @@ function plugin(cl) {
     }
 }
 
-module.exports = Object.assign(plugin, { readAnswer, question, instructions, PROMPTS, MOST_CHARACTERS })
+module.exports = Object.assign(plugin, { readAnswer, rowsOf, question, instructions, PROMPTS, MOST_CHARACTERS })

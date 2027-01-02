@@ -233,4 +233,18 @@ module.exports = {
         // The example of the standard, FIPS 180-2.
         equal(host.picked.at(-1).args.text, "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
     },
+
+    "keys: a rewritten text is shown first, and return puts it in place": async ({ launch, until, needs, mac }) => {
+        needs("Apple's language model", mac.hasProgram("fm"))
+        const { host, open, type, press, editor } = launch(["workbench", "selection", "rewrite"], { runs: ["rewrite.text"] })
+        await editor.write("I has two aples.")
+        await open({ query: "" })
+        await type("fix spelling")
+        await until("the command", () => onTop(host, "fix spelling"))
+        await press("return")
+        await until("the suggestion", () => host.labels()[0] === "I have two apples.", 20)
+        equal(editor.read(), "I has two aples.")
+        await press("return")
+        await until("the right text", () => editor.read() === "I have two apples.")
+    },
 }

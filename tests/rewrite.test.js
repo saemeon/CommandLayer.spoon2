@@ -3,7 +3,7 @@
 const { describe, it } = require("node:test")
 const assert = require("node:assert/strict")
 const { setup, tick, plugin } = require("./fakehost.js")
-const { readAnswer } = plugin("rewrite")
+const { readAnswer, rowsOf } = plugin("rewrite")
 
 const FIX = "Fix Spelling and Grammar"
 const TEXT = "I has a cat."
@@ -22,8 +22,16 @@ function launcher({ text = TEXT, later = text, answer = "I have a cat.\n", resul
         },
     })
     made.host.answers = async () => { state.answered = true; return { stdout: answer, ...result } }
-    const run = (args) => made.kernel.executeCommand("rewrite.text", { prompt: FIX, ...args })
-    return Object.assign(made, { state, run })
+    const start = (args) => made.kernel.executeCommand("rewrite.text", { prompt: FIX, ...args })
+    // Runs it, and accepts what is suggested with return.
+    const run = async (args) => {
+        const done = start(args)
+        await settle()
+        if (!made.host.visible || !made.host.view.rows[0]?.enabled) return
+        await made.host.pick(0)
+        await done
+    }
+    return Object.assign(made, { state, start, run })
 }
 
 const settle = async () => { for (let i = 0; i < 8; i++) await tick() }
@@ -34,7 +42,47 @@ describe("rewrite", () => {
         const made = launcher()
         assert.deepEqual(made.problems, [])
         await made.run()
-        assert.deepEqual([made.state.written, made.state.keys, made.host.alerts], [["I have a cat."], ["cmd+v"], [`${FIX}…`]])
+        assert.deepEqual([made.state.written, made.state.keys, made.host.alerts], [["I have a cat."], ["cmd+v"], []])
+    })
+
+    it("shows the whole suggestion first, and changes nothing until return", async () => {
+        const text = "It rain all day.\n\nWe goes home."
+        const made = launcher({ text, answer: "It rained all day.\n\nWe went home." })
+        made.start()
+        await settle()
+        assert.deepEqual([made.host.labels(), made.host.view.placeholder], [["It rained all day.", "We went home.", "Copy Instead"], `${FIX}: return replaces the selected text`])
+        untouched(made)
+        await made.host.pick("We went home.")
+        await settle()
+        assert.deepEqual([made.state.written, made.state.keys], [["It rained all day.\n\nWe went home."], ["cmd+v"]])
+    })
+
+    it("copies the suggestion with Copy Instead, and leaves the text with escape", async () => {
+        const made = launcher()
+        made.start()
+        await settle()
+        await made.host.pick("Copy Instead")
+        await settle()
+        assert.deepEqual([made.state.written, made.state.keys, made.host.alerts], [["I have a cat."], [], ["Copied"]])
+        const left = launcher()
+        left.start()
+        await settle()
+        await left.host.escape()
+        await settle()
+        untouched(left)
+    })
+
+    it("stops the model when the launcher is left before the answer", async () => {
+        const made = launcher()
+        let signal
+        made.host.answers = (command, args, options) => { signal = options.signal; return new Promise(() => {}) }
+        made.start()
+        await settle()
+        assert.deepEqual([made.host.visible, signal.aborted], [true, false])
+        await made.host.escape()
+        await settle()
+        assert.equal(signal.aborted, true)
+        untouched(made)
     })
 
     it("gives the text to fm as input between tags, on this Mac only, and never to a shell", async () => {
@@ -60,6 +108,8 @@ describe("rewrite", () => {
         assert.ok(!made.host.labels().includes(FIX))
         await made.host.pick("More Polite")
         await settle()
+        await made.host.pick(0)
+        await settle()
         assert.match(made.host.execs.find(({ command }) => command === "/usr/bin/fm").options.input, /\n\nMake the text more polite\.$/)
         assert.deepEqual(made.state.written, ["May I have a cat, please?"])
     })
@@ -72,6 +122,8 @@ describe("rewrite", () => {
         await settle()
         assert.deepEqual(made.host.labels().sort(), [FIX, "Improve Writing", "Make Shorter"])
         await made.host.pick(FIX)
+        await settle()
+        await made.host.pick(0)
         await settle()
         assert.deepEqual(made.state.written, ["I have a cat."])
     })
@@ -97,7 +149,7 @@ describe("rewrite", () => {
             const made = launcher(given)
             await made.run()
             untouched(made)
-            assert.deepEqual(made.host.alerts, [`${FIX}…`, said])
+            assert.deepEqual([made.host.labels(), made.host.view.rows[0].enabled, made.host.alerts], [[said], false, []])
         }
     })
 
@@ -138,14 +190,14 @@ describe("rewrite", () => {
     it("stops after a minute", async () => {
         const made = launcher()
         made.host.answers = (command, args, { signal }) => new Promise((resolve) => signal.addEventListener("abort", () => resolve({ code: 15 })))
-        const done = made.run()
+        made.start()
         await settle()
         const [{ seconds, run }] = made.state.timers
         assert.equal(seconds, 60)
         run()
-        await done
+        await settle()
         untouched(made)
-        assert.equal(made.host.alerts.at(-1), "Apple's model took too long. The text stays as it was")
+        assert.equal(made.host.labels()[0], "Apple's model took too long. The text stays as it was")
     })
 
     it("says what is missing on a Mac without fm, and shows no row there", async () => {
@@ -164,12 +216,21 @@ describe("rewrite", () => {
         await settle()
         await made.host.pick(FIX)
         await settle()
-        assert.equal(made.host.alerts.length, 2)
+        assert.match(made.host.labels()[0], /gave no answer/)
+        const fine = launcher()
+        await fine.run()
+        assert.ok(!JSON.stringify([fine.host.logs, fine.host.alerts, fine.host.saved]).includes("cat"))
         assert.ok(!JSON.stringify([made.host.logs, made.host.alerts, made.host.saved]).includes("cat"))
     })
 })
 
 describe("the answer of the model", () => {
+    it("is broken into rows between its words", () => {
+        const words = Array(30).fill("word").join(" ")
+        assert.deepEqual(rowsOf(`${words}\n\nEnd`).map((row) => row.length), [69, 69, 9, 3])
+        assert.deepEqual(rowsOf("x".repeat(100)), ["x".repeat(100)])
+    })
+
     it("loses its tags, colours and added spaces, and keeps the space around the text", () => {
         assert.equal(readAnswer("\u001b[1m<text-1>\nOne  \nTwo\n</text-1>\u001b[0m\n", "  one\ntwo\n\n", "text-1"), "  One\nTwo\n\n")
         assert.equal(readAnswer("One  \nTwo", "one  \ntwo", "text-1"), "One  \nTwo")

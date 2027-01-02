@@ -2217,3 +2217,6 @@ Owner: "build icons and history per profile". Both are in `profiles/<name>/profi
 
 ## [2027-01-02] decision | The field for another tool is called "Like" (0.167.1)
 It was "Look and keys of", which hid that Raycast and VS Code set the ranking too. Owner: "maybe to something like 'Like ...'". It is also the word of the table "Like Other Tools" in the settings window.
+
+## [2027-01-02] decision | A rewritten text is a suggestion first
+The owner asked for it. The launcher stays open while the model writes, shows the whole answer in rows, and return pastes it. "Copy Instead" copies it, and escape stops the model and changes nothing. It is the question of `quickOpen.input` with options that come later, so the kernel stays as it is. A list that opened only with the answer would take the keyboard from someone who types by then.
