@@ -47,7 +47,7 @@ hs.spoons.use("CommandLayer", { path: "~/CommandLayer.spoon2/CommandLayer.spoon2
 
 ## Where things are
 
-- [`devdocs/design.md`](devdocs/design.md): the contract between the kernel and its plugins.
+- [`docs/plugin-reference.md`](docs/plugin-reference.md): the contract between the kernel and its plugins. [`devdocs/design.md`](devdocs/design.md): how it is built, and why.
 - [`devdocs/log.md`](devdocs/log.md): decisions and findings.
 - [`ROADMAP.md`](ROADMAP.md): open work.
 - [`AGENTS.md`](AGENTS.md) and [`CLAUDE.md`](CLAUDE.md): instructions for coding agents such as Claude Code, which reads them by itself in a clone.

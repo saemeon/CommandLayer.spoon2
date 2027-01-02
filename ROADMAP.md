@@ -140,7 +140,7 @@ done when: the README and the documentation describe the launcher as it is now, 
 
 #### Checks by script in place of by eye
 done when: each check of "See it on screen" and of the plugins that a script can do is in `tests/app/` or a Node test, and ticked or taken out there
-The helpers and three checks are built (`npm run test:app`, `devdocs/design.md`, "Tests").
+The helpers and three checks are built (`npm run test:app`, `docs/plugin-reference.md`, "Tests").
 - [ ] sort the open checks: a Node test covers it already, `npm run test:app`, real keys, or the owner only
 - [ ] the checks that only read and need no window
 - [ ] the checks with real keys in the real window, at a time that the owner chooses
