@@ -13,20 +13,49 @@ A field that cannot work is never ignored silently: you read which one and why.
 `inputs`; `osx`; `detail`, `hide` and `icon`; `group`, with Run Build Task and Run Test Task; a closed, new or hidden terminal (`close`, `panel: "new"`, `reveal`).
 
 **What we add**, in your own file only, as a project's file can come from someone else:
-- The type `commandLayer` runs a command of the launcher.
-- `${selectedText}`, `${clipboard}` and the other context keys. Their text is always quoted, so that it cannot run as a command.
+- The type `commandLayer` runs a command of the launcher, and the type `open` opens an address or a file.
+- `${url}`, `${clipboard}` and the other context keys.
+- `match` and `when`: for which item, and under which condition, a task is offered.
 
-**What cannot work**
+### A task that needs something is an action
+
+VS Code fills `${file}` from the editor. Here it is the **item**, so a task says by its variables what it needs:
+
+| In the task | It needs | Offered on |
+|---|---|---|
+| `${file}`, `${fileBasename}`, `${fileDirname}`, … | a file | a file's row |
+| `${workspaceFolder}` | a project or a folder | a project's or a folder's row |
+| `${selectedText}` | a text | a text's row, and the selected text |
+| `${url}` | a link | a link's row, and the page in front |
+| none of them | nothing | the first list only |
+
+- On such a row, `cmd+k` shows the task, and `cmd+.` shows it for what is in front.
+- Started from the first list or a key, it asks: "Which file", with the search for files. It does not ask when something of that kind is in front.
+- This also works for a project's tasks: `python ${file}` runs on a file of that project.
+- What an item or the screen gives is always quoted, so that it cannot run as a command.
+
+So **Your Actions become tasks**, and the setting `actions.own` ends. There is one file, one form and one engine for both:
+
+```jsonc
+{ "label": "Count Lines", "type": "shell", "command": "wc -l ${file}", "presentation": { "reveal": "never" } },
+{ "label": "Open Ticket", "type": "open", "command": "https://example.com/browse/${0}", "match": "[A-Z]+-[0-9]+" }
+```
+
+With `match`, `${0}` is what was found and `${1}` its first group, as in `actions.own` today. Without a variable that says more, `match` is about a text.
+
+### What cannot work
 
 | | Why | What happens |
 |---|---|---|
-| `${file}`, `${lineNumber}`, `${config:…}`, `${command:…}`; `${workspaceFolder}` in your own file | only an editor or a project knows them | the task is grey |
+| `${lineNumber}`, `${columnNumber}`, `${config:…}`, `${command:…}` | only an editor knows them | the task is grey |
 | types of extensions, such as `typescript` | the extension makes the command | the task is grey |
 | waiting for a task that never ends (`isBackground`) | VS Code reads its output for a sign | the task is grey; alone it runs |
 | `password: true` in an input | the answer would be seen in the terminal | the task is grey |
 | `problemMatcher`, `runOptions`, the rest of `presentation` | there is no Problems list and no panel | the task runs, and the field is named |
 
-**Order.** One that fails stops the rest, as in VS Code. VS Code owns its terminal and is told when a program ends. Terminal and WezTerm do not tell us. So:
+### Order
+
+One that fails stops the rest, as in VS Code. VS Code owns its terminal and is told when a program ends. Terminal and WezTerm do not tell us. So:
 - Terminal tasks that follow each other run in one window, one after the other.
 - When a launcher command comes next, the terminal writes its exit code into a small temporary file, and the launcher waits for that.
 
@@ -62,13 +91,17 @@ Nothing watches what you type. Who wants that loads the Spoon Snippets, as now.
 
 **What we add:** every context key is a variable, such as `${pageTitle}`.
 
+**On a file:** a snippet with `TM_FILENAME`, `TM_FILEPATH` or `TM_DIRECTORY` needs a file, as a task does. It is offered on a file's row and can be copied there, such as
+`[${TM_FILENAME_BASE}](${TM_FILEPATH})`. `include` and `exclude` say for which files. Any other snippet does not look at the item.
+
 **What differs**
 
 | | Why | What happens |
 |---|---|---|
 | tab from gap to gap | the launcher cannot follow the cursor in another app | it asks for all gaps first, in one window, then pastes |
 | `TM_LINE_NUMBER`, `WORKSPACE_NAME` and others of an editor | there is no editor | its default, or the snippet is grey |
-| `scope`, `include`, `exclude`, `isFileTemplate` | they are about the file that is open in the editor | the snippet works everywhere, and its row names the language |
+| `scope` | it is the language in the editor | the snippet works everywhere, and its row names the language |
+| `isFileTemplate` | New File from Template… has its own folder | the field is named |
 
 ```jsonc
 {
@@ -80,16 +113,23 @@ Nothing watches what you type. Who wants that loads the Spoon Snippets, as now.
 }
 ```
 
+## In the settings window
+
+Both get a page: a list of the entries, each with its fields, and a button to add one. The window draws such lists already, from a description of the fields; tasks and snippets only need that description.
+- Writing goes into `tasks.json` and the snippet files, and comments in them stay. Today the window writes two files only, so this part is new.
+- The common fields are drawn: name, type, command, folder, variables, order, and where the output goes. What is rare stays in the file and is shown as text.
+- Snippets of VS Code are shown and not changed.
+- The same description gives an editor its completion for the two files.
+
 ## Which one to use
 
 | | For |
 |---|---|
 | Shell Commands | one quick line, in the background |
-| Your Actions | something done with a text, a file or a link (`cmd+k`) |
 | `runCommands` | several commands on one key |
-| Tasks | what needs a terminal, a folder, variables or an order |
+| Tasks | what is done with an item (`cmd+k`), or needs a terminal, a folder, variables or an order |
 
-Questions (`${input:…}`, `${pick:…}`) will also work in Your Actions, and in the `args` of a list. In the `cmd` of a list they are shown as a mistake, as it also runs while you type.
+Tasks ask through `inputs`. Questions (`${input:…}`, `${pick:…}`) will also work in the `args` of a list. In the `cmd` of a list they are shown as a mistake, as it also runs while you type.
 
 ## Titles
 
@@ -105,7 +145,8 @@ Open: "VS Code: Run Project Task…". VS Code gives the task to the window that 
 
 - `lib/jsonc.js` keeps `parse(text)` and uses the vendored `lib/jsonc-parser/` inside. A mistake is said with line and column. Our own 50 lines go.
 - Changed decision: [log.md](log.md), 2027-01-01, "Full integrations belong in Spoons or apps". Snippets gets VS Code's files and syntax. Expansion while typing stays with the Spoon.
-- What changes for a person: an argument without a space is no longer quoted, as in VS Code, so `*.txt` and `$HOME` work in it. `snippets.snippets` ends; what is in it is named as a problem with the way to move it.
+- What changes for a person: an argument without a space is no longer quoted, as in VS Code, so `*.txt` and `$HOME` work in it. `snippets.snippets` and `actions.own` end; what is in them is named as a problem with the way to move it. The plugin Your Actions keeps only Add to the Right-Click Menu, which moves to Tasks.
 - Checked on VS Code's pages on 2027-01-02: [tasks](https://code.visualstudio.com/docs/debugtest/tasks), [schema](https://code.visualstudio.com/docs/reference/tasks-appendix), [variables](https://code.visualstudio.com/docs/reference/variables-reference), [snippets](https://code.visualstudio.com/docs/editing/userdefinedsnippets).
   Read in the code of VS Code 1.151.1, as the pages do not say it: a failed task stops the rest; the quoting; `npm`'s `path`; `close`, `detail`, `icon`; which window gets an address. Not tried in a window: the last one.
-- Order of work: `env` with its regression test; the one reader; tasks; titles and questions; snippets.
+- A quoted value has to fit its place: VS Code's files often have `"python \"${file}\""`. So `lib/fill.js` writes a value inside quotes for these quotes, where it refuses it now. It still refuses backticks, `$(…)` and a here-document.
+- Order of work: `env` with its regression test; the one reader; tasks; tasks on an item, and the end of `actions.own`; titles; snippets; the settings window last, as it only draws what is there.
