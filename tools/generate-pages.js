@@ -49,7 +49,7 @@ const page = (parts) => `${parts.filter(Boolean).join("\n\n")}\n`
 const categoriesOf = (categories) => categories.map((name) => `[${name}](${INDEX_FROM}#${anchor(name)})`).join(", ")
 const INDEX_FROM = "../plugins/README.md"
 const permissionsOf = (permissions) => Object.entries(permissions).sort(([a], [b]) => PERMISSIONS.indexOf(a) - PERMISSIONS.indexOf(b))
-    .map(([name, what]) => `- Allow [${name}](../start/install.md#permissions) ${prose(what)}.`)
+    .map(([name, what]) => `- Allow [${name === "Control of Other Apps" ? "the control of other apps" : name}](../start/install.md#permissions) ${prose(what)}.`)
 
 const commandsTable = (commands) => {
     const columns = [

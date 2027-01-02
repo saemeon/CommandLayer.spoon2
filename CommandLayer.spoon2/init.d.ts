@@ -1,7 +1,7 @@
 /**
  * A keyboard launcher shaped like VS Code's command palette.
  *
- * How to use, configure and extend it is described in the repository's `docs/`.
+ * The [documentation](https://saemeon.github.io/CommandLayer.spoon2/) says how to use, configure and extend it.
  *
  * @example
  * hs.spoons.use("CommandLayer", {
@@ -111,8 +111,7 @@ declare const spoon: {
     executeCommand: typeof executeCommand;
 };
 /**
- * Called by Hammerspoon 2 once the Spoon is loaded. Hammerspoon binds the hotkeys and tells the
- * Spoon nothing of them, so the key is noted on the way.
+ * Called by Hammerspoon 2 once the Spoon is loaded. You do not call it yourself.
  */
 declare function init(): void;
 /**

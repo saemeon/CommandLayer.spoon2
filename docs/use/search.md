@@ -1,54 +1,64 @@
 # Search and lists
 
-`alt+space` opens and closes it. Type a few letters and press return.
+`alt+space` opens the launcher, and closes it again. Type a few letters, move with the arrow keys, and press `return` to open the highlighted row.
 
-This page explains the launcher itself. What you can do with it, from windows to translations, comes from its [plugins](https://saemeon.github.io/CommandLayer.spoon2/extensions.html), and each has a page of its own.
-
-## Lists and prefixes
-
-Without a prefix, the launcher searches apps, commands and more together. This is the first list. To open one list, type its name or a part of it and press return: `tabs` opens **Tabs**. On this page the names of lists are in bold. `?` shows all lists, and so does the page [Lists and prefixes](https://saemeon.github.io/CommandLayer.spoon2/lists.html).
-
-![A question mark is typed, and the launcher lists its lists with their prefixes](https://saemeon.github.io/CommandLayer.spoon2/example-help-1.svg)
-
-Four prefixes open a list as you type: `>` the commands, `?` the help, `recent ` what you used last, and `context ` what is in front. The last two count with the space. The other lists have none, so that a search such as `color pick` stays a search. You can [give a list a prefix](../configure/lists.md#a-prefix-of-your-own).
-
-Escape goes back one step, and closes the launcher from the first list. In a panel of tiles without a search field, such as the media controls, backspace does the same.
-
-Close the launcher without a pick and open it again within 90 seconds, and your text is still there. It is selected, so typing replaces it. If you close it from the actions of a row, it opens empty.
-
-Arrow up in the empty field brings back the texts you picked something with, the latest first. "Clear Search History" forgets them.
-
-An alias is a short text of your own, such as `ff` for Firefox. Type it, and that app or command is the first row. Set it in the settings window, on the page of the plugin: an app's is under Applications.
-
-![The alias ff is typed, and Firefox is the first row](https://saemeon.github.io/CommandLayer.spoon2/example-aliases-1.svg)
+This page is about the launcher itself. What you can do with it, from windows to translations, comes from its [plugins](https://saemeon.github.io/CommandLayer.spoon2/extensions.html). Each has a page of its own.
 
 ## Keys
 
 These work while the launcher is open:
 
-| Key | Opens |
+| Key | What it does |
 | --- | --- |
-| `cmd+shift+p`, `cmd+o` | Commands |
-| `cmd+p` | Files |
-| `cmd+r` | Recent projects, tabs, windows and apps |
-| `cmd+.` | Context: actions for the page, selection, open document and window in front |
-| `cmd+k` | Actions for the highlighted row |
+| `return` | Opens or runs the highlighted row |
+| `shift+return` | The same, and keeps the launcher open |
+| `cmd+k` | Shows the [actions](actions.md) of the row |
 | `tab` | Selects the row, to act on several |
-| `shift+cmd+k` | Sends the text you typed to a command |
-| `shift+return` | Runs the row and keeps the launcher open, to run it again |
+| `escape` | Goes back one step, and closes the launcher from the first list |
+| `up`, in the empty field | Brings back a text from before |
+| `cmd+shift+p`, `cmd+o` | Lists the commands |
+| `cmd+p` | Lists the files |
+| `cmd+r` | Lists recent projects, tabs, windows and apps |
+| `cmd+.` | Shows actions for the page, selection, open document and window in front |
+| `cmd+shift+k` | Sends the text you typed to a command |
 
-All of them can be changed. See [Keys](../configure/keys.md).
+[You can change all of them](../configure/keys.md).
+
+## Lists and prefixes
+
+When you open the launcher, you see the first list. It searches apps, commands and more together. To open another list, type its name or a part of it and press `return`: `tabs` opens **Tabs**. On this page the names of lists are in bold. `?` shows all lists, and so does the page [All lists and prefixes](https://saemeon.github.io/CommandLayer.spoon2/lists.html).
+
+![A question mark is typed, and the launcher lists its lists with their prefixes](https://saemeon.github.io/CommandLayer.spoon2/example-help-1.svg)
+
+Four lists open as soon as you type their prefix: `>` the commands, `?` the help, `recent ` what you used last, and `context ` what is in front. For the last two, type the space too. The other lists have no prefix at first, so a text such as `color pick` is an ordinary search. You can [give a list a prefix](../configure/lists.md#a-prefix-of-your-own).
+
+## Your last text
+
+If you close the launcher without picking anything and open it again within 90 seconds, your text is still there. It is selected, so typing replaces it. If you close it from the actions of a row, it opens empty.
+
+The arrow key up, in the empty field, brings back earlier texts with which you picked something, the latest first. "Clear Search History" forgets them.
 
 ## Order of the rows
 
-With nothing typed, what you used last is on top, after [the next event](https://saemeon.github.io/CommandLayer.spoon2/plugin-calendar.html) and your favorites. So Zoom In is there again when you want to zoom once more. The rows you did not use follow under "Other".
+Before you type, [the next event](https://saemeon.github.io/CommandLayer.spoon2/plugin-calendar.html) and your favorites come first, then what you used last. The other rows follow under "Other".
 
-Typed text orders the rows by match. Among similar matches, what you used last comes first. What you picked for the same letters before counts most: if you pick Terminal for `t`, it comes first for `t`. What a search finds, such as files by name, comes after the other rows and keeps the order of that search. Your picks do not change it.
+Once you type, the rows that match best come first. Among similar matches, what you used last is higher. What you picked for the same letters before counts most: if you pick Terminal for `t`, it comes first for `t`.
 
-You can [choose another order](../configure/search.md). `cmd+k` and Reset Ranking forgets the use of one row, and the command "Reset Ranking of Everything" that of all.
+Some results come from a separate search, such as files found by name. They follow after the other rows, in the order that the search gives them.
 
-To run a row and keep nothing of it, press `cmd+k` and pick "Run without History". It is then not under "Recently used", and your text is not kept.
+You can change the order:
 
-A row that you search under another name: press `cmd+k` on it and pick "Add Search Words…".
+- To find a row under another name, press `cmd+k` on it and pick "Add Search Words…".
+- To run a row without remembering it, press `cmd+k` and pick "Run without History".
+- To forget how often you used a row, press `cmd+k` on it and pick "Reset Ranking". "Reset Ranking of Everything" does this for all rows.
+- The settings for [search and ranking](../configure/search.md) have other ways to order.
 
-When nothing matches, the launcher offers commands that take your text, such as a web search. You can [choose which](../configure/search.md#aliases-favorites-and-fallbacks).
+## Aliases
+
+An alias is a short text of your own, such as `ff` for Firefox. Type it, and that app or command is the first row. You set it in the settings window, on the page of the plugin. For an app that is Applications.
+
+![The alias ff is typed, and Firefox is the first row](https://saemeon.github.io/CommandLayer.spoon2/example-aliases-1.svg)
+
+## When nothing matches
+
+The launcher then offers commands that take your text, such as a web search. You can [choose which](../configure/search.md#aliases-favorites-and-fallbacks).

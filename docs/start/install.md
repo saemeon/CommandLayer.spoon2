@@ -1,11 +1,11 @@
 # Install and permissions
 
-The launcher runs in Hammerspoon 2 and needs macOS 26. This is an early version.
+The launcher runs in Hammerspoon 2, a free app that automates macOS with JavaScript. You need macOS 26 or later. This is an early version of the launcher.
 
 ## Install
 
-1. Install [Hammerspoon 2](https://github.com/Hammerspoon/Hammerspoon2).
-2. Put this into `~/.config/Hammerspoon2/init.js`:
+1. Install [Hammerspoon 2](https://github.com/Hammerspoon/Hammerspoon2) and open it once.
+2. Open the file `~/.config/Hammerspoon2/init.js` in a text editor, or make it if it is not there. In Finder, `cmd+shift+g` goes to the folder `~/.config/Hammerspoon2`, which is hidden otherwise. Put this into the file:
 
     ```js
     hs.spoons.use("CommandLayer", {
@@ -14,10 +14,10 @@ The launcher runs in Hammerspoon 2 and needs macOS 26. This is an early version.
     })
     ```
 
-3. Reload Hammerspoon.
+3. Quit Hammerspoon 2 and open it again. This loads the file, also after each later change.
 4. Press `alt+space`, type a few letters, and press return.
 
-That is all the launcher needs. Three other Spoons are recommended with it, for a nicer list, voice and screen effects. With them, `init.js` has this instead:
+The launcher needs nothing else. Three other Spoons, which are add-ons for Hammerspoon, are recommended with it. They add a nicer list, voice and screen effects. To use them too, put this into `init.js` instead:
 
 ```js
 hs.spoons.use("RichChooser", { source: "saemeon/Spoons2" }) // nicer looking chooser
@@ -39,7 +39,7 @@ The start page opens by itself once, on the very first start. It shows the permi
 
 macOS asks for most of these when a feature first needs them. It never asks for Full Disk Access: switch that on in System Settings, Privacy & Security.
 
-- The control of other apps: their windows and menu items, the notifications on screen, and keys sent to an app. Its name depends on your macOS:
+- **Control of other apps**: their windows and menu items, the notifications on screen, and keys sent to an app. Its name depends on your macOS:
     - **System & App Protection Override** from macOS 27.3 on. There, "Accessibility" is a setting of its own for assistive technology, and the launcher does not need it. You can allow single apps only; the launcher then controls those and no others. What you allowed before 27.3 stays allowed.
     - **Device Control and Data Access** in macOS 27.0 to 27.2.
     - **Accessibility** in older versions.

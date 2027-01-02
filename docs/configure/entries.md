@@ -20,7 +20,7 @@ Each of these plugins has entries of your own, in a setting or a file:
 
 They work in links, [templates for new files](https://saemeon.github.io/CommandLayer.spoon2/plugin-files.html#settings-for-new-files), shell commands, [lists from a command line](https://saemeon.github.io/CommandLayer.spoon2/plugin-shell.html#lists-from-a-command-line) and AppleScripts. [Your own tasks](https://saemeon.github.io/CommandLayer.spoon2/plugin-tasks.html) and [snippets](https://saemeon.github.io/CommandLayer.spoon2/plugin-snippets.html) have those of VS Code. In a shell command and in an AppleScript a value comes with its own quotes, so do not put quotes around a placeholder there.
 
-Without a value, such as `${selectedText}` with nothing selected, nothing is opened, pasted or made. Only a shell command runs all the same, with an empty text in that place.
+If a placeholder has no value, such as `${selectedText}` with nothing selected, nothing is opened, pasted or made. Only a shell command still runs, with an empty text in that place.
 
 | Placeholder | What it becomes |
 |---|---|
@@ -31,10 +31,10 @@ Without a value, such as `${selectedText}` with nothing selected, nothing is ope
 | `${date}` | Today, as `2027-01-31` |
 | `${date:D MMMM YYYY}` | Today in another form |
 | `${date+7d}`, `${date-1M:MMMM}` | Another day: here in a week, and the month before |
-| `${input:Which host}` | A text that you are asked for. In a list only in `args`; in tasks see [inputs](https://saemeon.github.io/CommandLayer.spoon2/plugin-tasks.html) |
-| `${pick:one,two}` | A choice that you are asked for. In a list only in `args`, and not in tasks |
+| `${input:Which host}` | A text that you are asked for. In a [list from a command line](https://saemeon.github.io/CommandLayer.spoon2/plugin-shell.html#lists-from-a-command-line) it works only in `args`. Tasks have [inputs](https://saemeon.github.io/CommandLayer.spoon2/plugin-tasks.html) for this |
+| `${pick:one,two}` | A choice that you are asked for. In a list from a command line it works only in `args`, and in tasks not at all |
 
-Every other context key works as well. "Inspect Context Keys" lists them all with their value now.
+A placeholder is a context key: a fact that the launcher knows. Every other one works too. "Inspect Context Keys" lists them all with their value now.
 
 **The form of a date**
 
@@ -53,12 +53,34 @@ Steps are in `y`, `M`, `w`, `d`, `h` and `m`: years, months, weeks, days, hours 
 **Modifiers** change a value. They have the names of VS Code's snippets, and `trim` is added:
 
 - `${selectedText:/upcase}`, `/downcase`, and `/capitalize` for the first letter.
-- `${clipboard:/trim}` without the space around it.
+- `${clipboard:/trim}` without spaces at its start and end.
 - Several, one after the other: `${clipboard:/trim:/downcase}`.
 
 ## What a command requires
 
-Conditions that have to be true before a command runs. Every command has the setting `<command>.requires` for them. It takes the place of what the plugin says, and `[]` requires nothing. The program that a whole plugin needs stays required. This is still an experiment, so the settings may change.
+Some commands only work when something else is ready, such as a VPN that is on. You can tell the launcher what a command needs. Before it runs the command, it checks this and switches on what it can. This is an experiment, so the settings may change.
+
+With this, "SSH: Connect" switches the VPN Tailscale on first:
+
+```json
+"ssh.connect.requires": ["tailscaleOn"]
+```
+
+`tailscaleOn` is a context key that comes with a plugin. You can add your own. This one says whether Docker runs, and how to start it:
+
+```json
+"contextKeys": {
+    "dockerOn": { "title": "Docker", "check": "docker info", "command": "shell.run", "args": { "cmd": "open -a OrbStack" } }
+}
+```
+
+- Every command has the setting `<command>.requires`, a list of conditions. It replaces what the plugin says, and `[]` requires nothing. The program that a whole plugin needs stays required.
+- `contextKeys` adds context keys of your own: facts that you can also use in `when`. `check` is a command line that succeeds while the fact is true, within five seconds. `command` and `args` are what makes it true. Without them, the launcher can only check it, and a `hint` tells you what to do.
+- A global key cannot wait for a check, so its `when` cannot use them.
+
+A condition is [written like `when`](keys.md#a-key-for-one-list-or-in-one-app). The difference: `when` only offers a command while the condition is true, and `requires` makes it true first. Several are met one after the other.
+
+This one starts a film on a server at home. It needs the VPN, the server and the right input of the speaker:
 
 ```json
 "plex.watch.requires": ["tailscaleOn", "filmServerOn", "wiimSource == 'HDMI'"],
@@ -71,17 +93,10 @@ Conditions that have to be true before a command runs. Every command has the set
 }
 ```
 
-A condition is a [when clause](keys.md) over context keys. `when` only offers a command while the condition is true; `requires` makes it true first. The conditions are met one after the other, however the command is run. `"a && b"` is the same as two conditions.
-
-- `tailscaleOn` and `wiimSource == 'HDMI'` can be changed: the context key names the command for it. `plex.watch` and `wiimSource` come with the [Spoons MediaStack and WiiM](../extensions/spoons.md#other-spoons). The launcher runs that command, looks every second whether the condition is true, and gives up after 30 seconds. That command can require something itself: with `"wiim.source.requires": ["tailscaleOn"]`, everything that needs the source gets Tailscale too.
-- A key such as `ripgrepInstalled` says whether a program is there. It is only checked. Without the program, the command says what it needs and comes last. In a list whose commands you named, it keeps its place.
-- Any other condition, such as `!tailscaleOn`, is only checked.
+- The launcher can change `tailscaleOn` and `wiimSource == 'HDMI'`, since these context keys name a command for it. It runs that command and looks every second whether the condition is true. After 30 seconds it gives up.
+- That command can require something itself. With `"wiim.source.requires": ["tailscaleOn"]`, everything that needs the speaker's input switches Tailscale on too.
+- `filmServerOn` has no command, so it is only checked. The same is true of any other condition, such as `!tailscaleOn`.
+- A key such as `ripgrepInstalled` says whether a program is there. Without the program, the command says what it needs and comes last in the list. In a list whose commands you named, it keeps its place.
 - A context key that gives no value counts as not true, also with `!`.
 
-`contextKeys` adds context keys of your own, which work in `when` clauses too. A global key cannot wait for a check, so its `when` cannot use them. `check` is a command line that succeeds while the key is true; it has five seconds. With `command` and `args` the launcher can make it true. For a command line that is `shell.run`:
-
-```json
-"contextKeys": {
-    "dockerOn": { "title": "Docker", "check": "docker info", "command": "shell.run", "args": { "cmd": "open -a OrbStack" } }
-}
-```
+`plex.watch` and `wiimSource` come with the [Spoons MediaStack and WiiM](../extensions/spoons.md#other-spoons).

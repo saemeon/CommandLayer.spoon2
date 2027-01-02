@@ -1,16 +1,24 @@
 # Actions
 
-Everything the launcher can do is a command, such as Lock Screen. It is what Hammerspoon calls an action of a Spoon, and the actions of [other Spoons](../extensions/spoons.md#other-spoons) are commands here. The actions of a row are the commands that fit it, such as Reveal in Finder for a file. Without a row, such a command takes what is in front, or asks.
+An action is something you can do with a row, such as Reveal in Finder for a file, or Quit for an app. Highlight the row and press `cmd+k` to see its actions.
+
+Each action is a command, like everything the launcher can do. So you can also find it by name, or give it a key. It then takes what is in front of you, or asks.
 
 ## The actions of a row
 
-`cmd+k` shows what can be done with the highlighted row: a file can be opened with another app, copied or shown in Finder; an app can be quit. "Set Keybinding…" gives a row its own key. With the Spoon [RichChooser](https://saemeon.github.io/CommandLayer.spoon2/plugin-richchooser.html) 0.23 or newer, the actions open as a small panel beside the row. It has a search field of its own at the bottom, and escape goes back to the list. Otherwise the actions take the place of the list. What fits the kind of row comes first, and what fits any row last.
+`cmd+k` lists the actions that fit this kind of row first, and those that fit any row last. Among the last is "Set Keybinding…", which gives the row a key of its own.
+
+With the Spoon [RichChooser](https://saemeon.github.io/CommandLayer.spoon2/plugin-richchooser.html) 0.23 or newer, the actions open as a small panel beside the row. It has a search field of its own at the bottom, and escape goes back to the list. Without it, the actions take the place of the list.
 
 ![The app Notes is found, and command K shows what can be done with it](https://saemeon.github.io/CommandLayer.spoon2/example-apps-1.svg)
 
 ## Several rows at once
 
-`tab` selects the row and goes on to the next, and `tab` on it again takes it out. A selected row has a ✓. You can type something else in between: what you selected stays until the launcher closes. Then `cmd+k` or return shows the actions that take all of them, such as Copy, Move to… and Compress for files, Quit for apps, or Close Tab for tabs. Nothing runs before you pick one. A question that takes several answers, such as which apps to quit, works the same way, and return gives it all you selected. For files from different lists and for later, there is the [collection](https://saemeon.github.io/CommandLayer.spoon2/plugin-collection.html).
+`tab` selects the row and goes on to the next. Press `tab` on it again to take it out. A selected row has a ✓. You can type something else in between: what you selected stays until the launcher closes.
+
+Then press `cmd+k` or `return`. This shows the actions that take all of them, such as Copy, Move to… and Compress for files, Quit for apps, or Close Tab for tabs. Nothing runs before you pick one.
+
+A question that takes several answers, such as which apps to quit, works the same way. To gather files from several lists and use them later, there is the [collection](https://saemeon.github.io/CommandLayer.spoon2/plugin-collection.html).
 
 ![Two files are selected with tab, and command K shows what can be done with both](https://saemeon.github.io/CommandLayer.spoon2/example-files-2.svg)
 
@@ -22,13 +30,13 @@ Everything the launcher can do is a command, such as Lock Screen. It is what Ham
 
 ## From a text to a command
 
-`shift+cmd+k` starts with the text and finds the command after it. Type `berlin`, press the key, and a small panel opens: `Send “berlin” to…`. Search in it for what gets the text, such as Translate, a quicklink or “Brew: Install”, and press return. A command that needs something else too asks for it. One that cannot use the text, such as a volume of `berlin`, is not listed. Escape goes back to your text.
+With `cmd+shift+k` you type the text first, and choose the command after it. Type `berlin`, press the key, and a small panel opens: `Send “berlin” to…`. Find in it what should get the text, such as Translate, a quicklink or “Brew: Install”, and press `return`. If the command needs more, it asks. One that cannot use the text, such as a volume of `berlin`, is not listed. Escape goes back to your text.
 
 ![Berlin is typed, and shift command K lists the commands that can take it](https://saemeon.github.io/CommandLayer.spoon2/example-quicklinks-2.svg)
 
 ## Favorites
 
-"Add to Favorites" keeps an app, a file, a command, a list, a page of System Settings and most other rows at the top of the first list, before you type. "Remove from Favorites" takes it out again. "Move Favorite Up" and "Move Favorite Down" change the order: the list stays open on the same row, and the new order is saved when you close the launcher.
+Press `cmd+k` on a row and pick "Add to Favorites". Before you type, it is then at the top of the first list. This works for apps, files, commands, lists and most other rows. "Remove from Favorites" takes it out again. "Move Favorite Up" and "Move Favorite Down" change the order: the list stays open on the same row, and the new order is saved when you close the launcher.
 
 ## Change an action, or add one
 

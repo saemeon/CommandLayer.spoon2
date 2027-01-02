@@ -1,12 +1,12 @@
 # Command Layer
 
-A keyboard launcher for macOS, built on [Hammerspoon 2](https://github.com/Hammerspoon/Hammerspoon2). It is inspired by VS Code's command palette, with similar keys, prefixes and settings files.
+A keyboard launcher for macOS, built on [Hammerspoon 2](https://github.com/Hammerspoon/Hammerspoon2), a free app that automates macOS with JavaScript. It is inspired by VS Code's command palette, with similar keys, prefixes and settings files.
 
 ![Command shift P lists the commands, command R what is recent and command P the files; command K opens the actions of a file in a small panel; then a sum, and a command that throws confetti](assets/launcher.gif)
 
 I wanted a launcher that is easy to configure and extend, for me and for others. It should do what other launchers do, and more.
 
-The launcher finds commands and runs them. Plugins provide these commands, and macOS, your apps, command line tools and Spoons do the work. You can connect whatever tool you like. [Contributions are very welcome](docs/write/contributing.md).
+The launcher finds commands and runs them. Plugins provide these commands, and macOS, your apps, command line tools and Spoons, the add-ons for Hammerspoon, do the work. You can connect whatever tool you like. [Contributions are very welcome](docs/write/contributing.md).
 
 ## How it works
 
@@ -89,13 +89,15 @@ A list can also be [a grid](docs/configure/lists.md#a-grid), for what you find b
 
 <img src="assets/grid.png" alt="The list of icons as a grid: tiles with an icon and its name, six in a row, below the search field" width="560">
 
-[Spoons2](https://github.com/saemeon/Spoons2) holds some Spoons used as building blocks and nice extensions: a richer chooser with themes, voice input, timers, screen effects and more. Each works without the launcher too.
+[Spoons2](https://github.com/saemeon/Spoons2) has Spoons that go well with the launcher: a richer chooser with themes, voice input, timers, screen effects and more. Each works without the launcher too.
 
 ## Quick start
 
 This is an early version.
 
-1. Install [Hammerspoon 2](https://github.com/Hammerspoon/Hammerspoon2)
+You need macOS 26 or later. [Install and permissions](docs/start/install.md) has each step in detail.
+
+1. Install [Hammerspoon 2](https://github.com/Hammerspoon/Hammerspoon2) and open it once
 2. Put this into `~/.config/Hammerspoon2/init.js`, and reload Hammerspoon:
     - Minimal setup
         ```js
@@ -128,7 +130,7 @@ Keys while the launcher is open, most of them as in VS Code:
 [More](docs/use/search.md)
 
 > [!WARNING]
-> Hammerspoon needs the permission to control other apps, which macOS calls [System & App Protection Override](docs/start/install.md#permissions) (before 27.3, Device Control and Data Access). With it, Hammerspoon controls much of your Mac. If your `init.js` calls `hs.ipc.start()`, every program that can run the `hs2` command gets the same control, and macOS does not ask again. This includes AI agents. The launcher does not need `hs2`: leave that line out, or block `hs2` for your agents. There is [a limited way](docs/automate/command-line.md) for them to run the commands you choose.
+> Hammerspoon needs the permission to control other apps, which macOS calls [System & App Protection Override](docs/start/install.md#permissions) (Device Control and Data Access in macOS 27.0 to 27.2, and Accessibility before that). With it, Hammerspoon controls much of your Mac. If your `init.js` calls `hs.ipc.start()`, every program that can run the `hs2` command gets the same control, and macOS does not ask again. This includes AI agents. The launcher does not need `hs2`: leave that line out, or block `hs2` for your agents. There is [a limited way](docs/automate/command-line.md) for them to run the commands you choose.
 
 ## Documentation
 
@@ -136,7 +138,7 @@ The [website](https://saemeon.github.io/CommandLayer.spoon2/) has all of it, wit
 
 - **Get started:** [install and permissions](docs/start/install.md)
 - **Use:** [search and lists](docs/use/search.md), [actions](docs/use/actions.md), [all lists and prefixes](https://saemeon.github.io/CommandLayer.spoon2/lists.html)
-- **Extensions:** [all plugins and Spoons](https://saemeon.github.io/CommandLayer.spoon2/extensions.html), [switch on and load](docs/extensions/spoons.md)
+- **Extensions:** [all plugins and Spoons](https://saemeon.github.io/CommandLayer.spoon2/extensions.html), [plugins and Spoons](docs/extensions/spoons.md)
 - **Configure:** [settings window and files](docs/configure/settings.md), [keys](docs/configure/keys.md), [lists](docs/configure/lists.md), [search and ranking](docs/configure/search.md), [look](docs/configure/look.md), [your own entries](docs/configure/entries.md)
 - **Automate:** [events and scripts](docs/automate/events.md), [command line and agents](docs/automate/command-line.md)
 - **Write your own:** [a plugin](docs/write/plugin.md), [a Spoon](docs/write/spoon.md), [how it works](docs/write/how-it-works.md), [every field](docs/write/reference.md), [contributing](docs/write/contributing.md)
@@ -163,7 +165,7 @@ flowchart LR
     you(["You"])
     presenter["<b>Presenter</b><br>how it looks<br><br>Searchable list<br>Interactive panel<br>Actions for an item"]
     core["<b>Core</b><br>matches, ranks,<br>runs your choice"]
-    plugins["<b>Plugins</b><br>define the commands<br><br>Windows → macOS<br>Tabs → Brave<br>Search In… → ripgrep<br>Git → git, lazygit<br>Help → own code<br>...<br>Presenter, ranker, icon theme"]
+    plugins["<b>Plugins</b><br>define the commands<br><br>Windows → macOS<br>Tabs → your browser<br>Search In… → ripgrep<br>Git → git, lazygit<br>Help → own code<br>...<br>Presenter, ranker, icon theme"]
     tools["<b>External tools</b><br>do the work<br><br>macOS<br>Apps<br>Command line tools<br>Other Spoons"]
 
     you -- "search and<br>choose" --> presenter

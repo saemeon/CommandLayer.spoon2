@@ -6,17 +6,7 @@
  * press down
  * ```
  *
- * ## Your own links
- *
- * ```json
- * "quicklinks.links": [
- *     { "title": "Hammerspoon Documentation", "url": "https://www.hammerspoon.org/docs/" },
- *     { "title": "Search GitHub", "url": "https://github.com/search?q=${query}", "prefix": "gh " },
- *     { "title": "Look Up in Scholar", "url": "https://scholar.google.com/scholar?q=${selectedText}" }
- * ]
- * ```
- *
- * These web searches are there at first:
+ * A quicklink is a link with a name. Type the name and press return to open it. These web searches are there at first:
  *
  * - Search Google Scholar
  * - Search GitHub
@@ -33,7 +23,19 @@
  * press shift+cmd+k
  * ```
  *
- * A list of your own in `settings.json` takes their place, so copy those that you want to keep. In the settings window they are rows: change one, take it out, or add your own beside them. `[]` leaves no link.
+ * ## Your own links
+ *
+ * Add them in the settings window, or in `settings.json`:
+ *
+ * ```json
+ * "quicklinks.links": [
+ *     { "title": "Hammerspoon Documentation", "url": "https://www.hammerspoon.org/docs/" },
+ *     { "title": "Search Issues on GitHub", "url": "https://github.com/search?type=issues&q=${query}", "prefix": "gh " },
+ *     { "title": "Look Up in Scholar", "url": "https://scholar.google.com/scholar?q=${selectedText}" }
+ * ]
+ * ```
+ *
+ * A list of your own in `settings.json` takes the place of the shipped one, so copy the searches that you want to keep. In the settings window they are rows: change one, take it out, or add your own beside them. `[]` leaves no link.
  *
  * `${query}` is what you type. With the example above, `gh hammerspoon` searches at once. The other [placeholders](../configure/entries.md#placeholders) work too.
  *

@@ -1,5 +1,5 @@
 /**
- * A task is a command that you write yourself, in `tasks.json`. The file has the form of [VS Code's](https://code.visualstudio.com/docs/debugtest/tasks), so a task from there works here.
+ * A task is a command that you write yourself. Your tasks are in the file `tasks.json`, beside `settings.json`: "Open User Tasks" makes it and opens it. The file has the form of [VS Code's](https://code.visualstudio.com/docs/debugtest/tasks), so a task from there works here.
  *
  * ```launcher
  * # Your own tasks are commands, here found by a word
@@ -46,7 +46,7 @@
  * | `open` | An address or a file |
  * | `commandLayer` | The id of a command of the launcher. `args` is an object |
  *
- * `open` and `commandLayer` are ours and work in your own file only.
+ * `open` and `commandLayer` are additions of the launcher. VS Code does not know them, so they work in your own file only.
  *
  * **Where it runs.** A task runs in a terminal window. With `"presentation": { "reveal": "never" }` it runs in the background, and its last line is shown for a moment. With `"silent"` a window shows all it said when it fails. `"close": true` closes the terminal at the end, and `"panel": "new"` takes a new one.
  *

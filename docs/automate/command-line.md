@@ -1,4 +1,4 @@
-# From the command line and with an agent
+# Command line and agents
 
 A terminal, a script or a coding agent such as Claude Code can run the commands of the launcher. There are two ways:
 
@@ -6,9 +6,10 @@ A terminal, a script or a coding agent such as Claude Code can run the commands 
 | --- | --- | --- |
 | Can run | the commands in `urlhandler.commands` | every command, and any JavaScript in Hammerspoon |
 | Switched on with | the plugin URL Handler | `hs.ipc.start()` in your `init.js` |
-| Tells the caller how it went | no | no |
 
-Use the address, above all for an agent. The list limits an agent only while `hs2` is off, and only if it cannot write your `settings.json`, where the list is.
+Neither way tells the caller if the command worked.
+
+Use the address, above all for an agent. **The list limits an agent only while `hs2` is off, and only if the agent cannot write your `settings.json`**, where the list is.
 
 ## The limited way
 
@@ -53,7 +54,7 @@ Put this into the `CLAUDE.md` of your project, or into `~/.claude/CLAUDE.md` for
 - Nothing comes back. Do not say that it worked; say what you sent.
 ```
 
-An agent can still ignore this. It is a request, and the list in `urlhandler.commands` is the lock.
+An agent can still ignore this. It is only a request. What holds an agent back is the list in `urlhandler.commands`, within [the limits above](#command-line-and-agents).
 
 ## A question from a script
 

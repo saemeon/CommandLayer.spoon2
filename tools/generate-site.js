@@ -39,7 +39,7 @@ const GROUPS = {
     ],
     "Extensions": [
         { file: INDEX, to: EXTENSIONS, title: "All extensions", about: "every plugin, by topic. Each has a page with what it needs, its commands and its settings" },
-        { file: "docs/extensions/spoons.md", to: "extensions-spoons.html", title: "Switch on and load", about: "plugins that are off, the apps that plugins use, and other Spoons" },
+        { file: "docs/extensions/spoons.md", to: "extensions-spoons.html", title: "Plugins and Spoons", about: "plugins that are off, the apps that plugins use, and other Spoons" },
     ],
     "Configure": [
         { file: "docs/configure/settings.md", to: "configure-settings.html", title: "Settings window and files", about: "the window, the files, tokens and several Macs" },
@@ -69,14 +69,19 @@ const GROUPS = {
 const ALL = Object.values(GROUPS).flat()
 const PAGES = /** @type {{ file: string, to: string, title: string, about: string }[]} */ (ALL.filter(({ file }) => file))
 const OPTIONS = ALL[ALL.length - 1]
+// Chapters that are no longer there under their name, and the page that has what was in them.
+const ENDED = {
+    "start": "start-install.html", "lists-and-their-order": "configure-lists.html", "from-the-command-line-and-with-an-agent": "automate-command-line.html",
+    "plugins-and-the-apps-they-use": "extensions-spoons.html", "an-example-that-is-drawn": "write-contributing.html", "tests": "write-contributing.html",
+}
 // Each page that was there before, and those that have its chapters now. A link to a chapter leads to the one that has it.
 const MOVED = {
     "plugins.html": [EXTENSIONS], "spoons.html": [EXTENSIONS],
     "using.html": ["use-search.html", "use-actions.html", "start-install.html", "extensions-spoons.html"],
     "configuration.html": ["configure-settings.html", "configure-keys.html", "configure-lists.html", "configure-search.html", "configure-look.html", "configure-entries.html", "extensions-spoons.html"],
     "events.html": ["automate-events.html", "automate-command-line.html"],
-    "writing-plugins.html": ["write-plugin.html", "write-spoon.html"],
-    "how-it-works.html": ["write-how-it-works.html"], "plugin-reference.html": ["write-reference.html"],
+    "writing-plugins.html": ["write-plugin.html", "write-spoon.html", "write-contributing.html"],
+    "how-it-works.html": ["write-how-it-works.html"], "plugin-reference.html": ["write-reference.html", "write-contributing.html"],
 }
 
 // An overview for a coding agent, in the form of https://llmstxt.org. The site has each page as Markdown too,
@@ -153,12 +158,8 @@ mermaid.initialize({ theme: matchMedia("(prefers-color-scheme: dark)").matches ?
 </script>
 `
 
-// What is about the inside has a page of its own here.
-const overview = (text) => {
-    const from = text.indexOf("\n## Under the hood")
-    const to = text.indexOf("\n## ", from + 1)
-    return from === -1 ? text : text.slice(0, from) + (to === -1 ? "" : text.slice(to))
-}
+// What is about the inside has a page of its own here, and the sidebar has the list of the pages.
+const overview = (text) => text.split(/^(?=## )/m).filter((chapter) => !/^## (Under the hood|Documentation)\n/.test(chapter)).join("")
 
 const CARD_STYLE = `
 .find { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0; }
@@ -372,6 +373,7 @@ ${body.includes('<pre class="mermaid">') ? CHARTS : ""}</body>
 // A page that is no longer there leads to the one that has its chapter, and without one to the first.
 function movedPage(files, [first, ...others]) {
     const places = Object.fromEntries([...others].reverse().flatMap((to) => [...files[to].matchAll(/<h[1-3] id="([^"]+)"/g)].map(([, id]) => [id, to])))
+    Object.assign(places, Object.fromEntries(Object.entries(ENDED).filter(([, to]) => others.includes(to))))
     for (const [, id] of files[first].matchAll(/<h[1-3] id="([^"]+)"/g)) delete places[id]
     return `<!doctype html>\n<meta charset="utf-8">\n<title>${NAME}</title>\n<meta http-equiv="refresh" content="1; url=${first}">\n<script>const places = ${JSON.stringify(places)}\nlocation.replace((places[location.hash.slice(1)] ?? "${first}") + location.hash)</script>\n<p>This page is now <a href="${first}">here</a>.</p>\n`
 }
@@ -428,7 +430,7 @@ function site(drawn = {}, community = []) {
     return files
 }
 
-module.exports = { site, drawExamples }
+module.exports = { site, drawExamples, PAGES }
 
 async function write() {
     const community = await communitySpoons().catch((error) => { console.warn(`Without the Spoons of others: ${error.message}`); return [] })

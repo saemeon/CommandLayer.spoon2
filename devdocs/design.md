@@ -161,16 +161,7 @@ key, `in`, `not in`, and numeric comparison. A word after `==` or `!=` is a text
 Matching is the kernel's (`core/match.js`): the vendored JavaScript port of fzf, synchronous, and `words` after VS Code. Accents and capitals are taken out of both sides first. When a list finds nothing and no source is still busy, `guess` allows typing mistakes; the text commands follow those rows. A title is also found by the words that mean the same as one in it (`core/synonyms.js`, `quickOpen.synonyms`), for every row of every plugin. The order is a ranker's.
 A plugin brings one with `rankers`, and `quickOpen.ranker` chooses it; empty, or without the plugin, the better match comes first.
 
-| Member of a ranker | Meaning |
-|---|---|
-| `rank(found, text)` | Returns the entries `{ row, key, score }` in order. They come with the best match first; `score` is 1 for the best, and 0 for all with no text. An entry may have a `section`, the heading of its row, as long as the rows of a section are together; a list whose rows have sections of their own keeps those. Called for every key typed, so it has to be quick. |
-| `picked(key, text)` | Optional: a row was picked. `text` is empty when the row was not found by it. |
-| `forget(key)` | Optional: forgets a row, or every row without a key. |
-| `save()`, `load(saved)` | Optional: what the ranker keeps, as JSON. The kernel writes it to `state.json` under the ranker's name and never reads it. `load` gets `undefined` at first. |
-| `displayName` | Optional: its name for a person. |
-
-A ranker keeps its own numbers and has to bound them. It draws nothing and adds no rows: a row it leaves out comes last. One that
-fails is a problem shown. It is not asked about an untyped list with `order: "given"`, a view, or the rows that a search source returns.
+What a ranker has is in [the plugin reference](../docs/write/reference.md#ranker).
 The shipped one is `plugins/ranking.js`: for each row, and for each short text and row, a count, a faded sum and the number of the last pick.
 
 ## From a text to what runs

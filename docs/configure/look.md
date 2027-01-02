@@ -17,13 +17,13 @@ The Spoon RichChooser draws the list with headings and a theme: see [RichChooser
 
 ## Your own colours
 
-`quickOpen.style` goes over the theme, in lists, in tiles and in the display of Voice. All fields are optional.
+`quickOpen.style` replaces parts of the theme, in lists, in tiles and in the display of Voice. All fields are optional.
 
 ```json
 "quickOpen.style": { "borderColor": "#FF9500", "borderWidth": 1.5, "cornerRadius": 18, "selectionColor": "#0A84FF73" }
 ```
 
-- Colours, as `#RRGGBB` or with transparency `#RRGGBBAA`: `backgroundColor` (without it the simple list is glass), `borderColor`, `textColor`, `subTextColor`, `selectionColor`.
+- Colours, as `#RRGGBB` or with transparency `#RRGGBBAA`: `backgroundColor` (without it, the plain list has a glass background), `borderColor`, `textColor`, `subTextColor`, `selectionColor`.
 - Sizes in points: `borderWidth`, `cornerRadius`.
 
 ## Preview
@@ -34,4 +34,4 @@ This is experimental and off at first:
 "quickOpen.preview": true
 ```
 
-A pane to the right of the list then shows what is in the highlighted row: the start of a text file, a picture, the first page of a PDF, the names in a folder, or the lines around a line found with "Search In…". It needs room beside the list, so a wide list leaves it out. A file that is only in the cloud is not downloaded for it.
+A pane to the right of the list then shows what is in the highlighted row: the start of a text file, a picture, the first page of a PDF, the names in a folder, or the lines around a line found with "Search In…". If there is no room beside the list, it is not shown. A file that is only in the cloud is not downloaded for it.

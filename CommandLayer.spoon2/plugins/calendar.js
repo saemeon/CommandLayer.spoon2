@@ -16,7 +16,7 @@
  *
  * ## A new event
  *
- * "New Event…" opens the field. It is the list **Event**. Type a title, and the day and the time at the end. The row shows the title, the day and the time as the launcher understood them. Look at it before you pick it: a pick opens the event in your calendar app, which asks for the calendar and saves it. The launcher itself adds nothing, and needs no permission for this.
+ * "New Event…" opens the list **New Event**. Type a title, and the day and the time at the end. The row shows the title, the day and the time as the launcher understood them. Look at it before you pick it: a pick opens the event in your calendar app, which asks for the calendar and saves it. The launcher itself adds nothing, and needs no permission for this.
  *
  * - A day is written as in [dates](dates.md). Without a year it is the next one, and a weekday is the next one after today.
  * - A time is `12:30`, `3pm`, `at 9`, `10:00-11:30`, `from 9 to 11` or `1-3pm`. Without an end, the event takes one hour. An end before the start is on the next day.
