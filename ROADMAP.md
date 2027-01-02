@@ -165,7 +165,7 @@ All of this is built and tested by script. What a script can see is not in this 
 - [ ] Compress, Make Smaller (PDF), Resize Image and Make GIF put their file beside the original, and a second one gets a 2
 - [ ] the small pictures of Screenshots show, also when the list is opened twice quickly
 - [ ] in Files, `cmd+down` and `cmd+up` go in and out without a flicker
-- [ ] in Files, `cmd+y`: how long Quick Look takes to appear. In the checks it was in front only after about six seconds
+- [ ] in Files, `cmd+y`: Quick Look opens in front of the other windows, in less than a second
 - [ ] "Quick Look" on a file selected in Finder: the panel is in front, and closes with escape or its button
 - [ ] "Rename…", "Compress" and "New Folder…" on files selected in Finder
 - [ ] New File… with Finder in front: `notes.txt` and `Makefile` both open; Open Templates Folder makes the folder the first time

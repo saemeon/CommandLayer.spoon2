@@ -79,6 +79,7 @@
  *
  * ## Changelog
  *
+ * - 0.4.2 (2027-01-02): Quick Look opens in front of the other windows, and not behind them.
  * - 0.4.1 (2027-01-02): Two archives that are made at the same time get a name each. The disk itself has a name in a list, and your home folder is `~`.
  * - 0.4.0 (2027-01-02): `cmd+down` goes into a folder, `cmd+up` out of it, and `cmd+y` is Quick Look. An empty folder says so.
  * - 0.3.0 (2027-01-02): Files that you opened with the launcher come first in the search.
@@ -303,10 +304,15 @@ function plugin(cl) {
     /** @type {AbortController | null} The panel of Quick Look on the screen */
     let quickLook = null
     // macOS's own panel. The program ends when the person closes it, so nothing waits for it.
+    // It opens behind the window in front, so it is brought forward as soon as it runs.
     function showQuickLook(items) {
         quickLook?.abort()
         const mine = quickLook = new AbortController()
         cl.exec("/usr/bin/qlmanage", ["-p", ...pathsOf(items)], { signal: mine.signal }).then(() => { if (quickLook === mine) quickLook = null })
+        const bring = (tries) => cl.host.after(0.1, () => {
+            if (quickLook === mine && !cl.host.applications.bringToFront("qlmanage") && tries > 1) bring(tries - 1)
+        })
+        bring(50)
     }
 
     /** What is wrong with a name in this folder; nothing when it can be used. */
@@ -540,7 +546,7 @@ function plugin(cl) {
     const command = (id, title, run, takes = targets) => ({ id: `files.${id}`, title, category: "File", icon: { symbol: SYMBOLS[id] ?? "doc" }, args: { target: takes }, run: ({ target: items }) => run(items) })
 
     return {
-        name: "files", displayName: "Files", version: "0.4.1",
+        name: "files", displayName: "Files", version: "0.4.2",
         description: "Finds files and folders by name with Spotlight, and lists recent files and downloads. Opens, copies, moves, renames or compresses one. Makes new folders and files, also from templates.",
         categories: ["Files and Folders"],
         permissions: { Automation: "of Finder, for the files selected there" },

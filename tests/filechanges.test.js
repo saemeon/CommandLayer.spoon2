@@ -126,6 +126,16 @@ describe("changing files", () => {
         await made.run("files.quickLook", { target: made.item("b.txt") })
         assert.deepEqual(signals.map(([args, signal]) => [args.map((each) => path.basename(each)), signal.aborted]), [[["-p", "a.txt", "b.txt"], true], [["-p", "b.txt"], false]])
     })
+
+    it("brings Quick Look in front of the other windows as soon as it runs, and only while it does", async () => {
+        const made = world(["a.txt"], { "/usr/bin/qlmanage": () => new Promise(() => {}) })
+        const [asked, waits, answers] = [[], [], [false, false, true]]
+        made.host.after = (seconds, fn) => { waits.push(fn) }
+        made.host.applications = { ...made.host.applications, bringToFront: (name) => { asked.push(name); return answers.shift() } }
+        await made.run("files.quickLook", { target: made.item("a.txt") })
+        while (waits.length) waits.shift()()
+        assert.deepEqual(asked, ["qlmanage", "qlmanage", "qlmanage"])
+    })
 })
 
 describe("a new file", () => {

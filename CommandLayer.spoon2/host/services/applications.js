@@ -18,6 +18,14 @@ module.exports = (host) => ({
             .filter((app) => app.kind === "standard").map(describeApplication),
         frontmost: () => describeApplication(hs.application.frontmost()),
         launchOrFocus: (id) => hs.application.launchOrFocus(id),
+        // A program without a bundle id, by its name. The newest one, as an older one may be ending.
+        // macOS can say yes a moment before it does it, so the answer is what is in front.
+        bringToFront(name) {
+            const app = hs.application.runningApplications().filter((each) => each.name === name).at(-1)
+            const isFront = () => app !== undefined && hs.application.frontmost()?.pid === app.pid
+            if (!isFront()) app?.setFrontmost(true)
+            return isFront()
+        },
         hide: (id) => { hs.application.matchingBundleID(id)?.hide() },
         isRunning: (id) => hs.application.matchingBundleID(id) !== null,
         quit: (id) => hs.application.matchingBundleID(id)?.kill() ?? false,
