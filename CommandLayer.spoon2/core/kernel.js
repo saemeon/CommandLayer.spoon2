@@ -16,7 +16,8 @@ const { themeOf } = require("./theme.js")
 const schema = require("./schema.js")
 const pickerFields = require("./pickers.js")
 const requiresStore = require("./requires.js")
-const { symbols, signs } = require("../lib/chord.js")
+const views = require("./view.js")
+const { symbols } = require("../lib/chord.js")
 
 /**
  * @typedef {object} Row A row of a picker. Every row is an item: a thing with a `kind`.
@@ -46,27 +47,7 @@ const { symbols, signs } = require("../lib/chord.js")
  * @property {boolean} [textCommand] Set by the kernel on a row that runs a command with the typed text
  */
 
-/**
- * @typedef {object} PresenterView
- * @property {string} placeholder
- * @property {string} query
- * @property {{ label: string, description?: string, icon?: any, enabled: boolean, kind?: string,
- *   id?: string, section?: string, positions?: number[], keybinding?: string[] }[]} rows What to draw,
- *   all of it and in this order. `positions` are the places in `label` of the letters the query
- *   matched, `keybinding` the signs of its keys for a presenter that `drawsKeys`.
- * @property {number} selected The row to highlight
- * @property {number} [delay] Seconds to wait before it is drawn, for the guide to keys
- * @property {boolean} [selectQuery] The query is from last time: typing replaces it
- * @property {string} [screen] The setting `quickOpen.screen`, when it is not the default
- * @property {Record<string, string | number>} [style] The setting `quickOpen.style` and the presenter's own, when they say something
- * @property {{ extends: any, colors?: Record<string, string> }} theme The theme of the launcher (`core/theme.js`)
- * @property {(index: number) => { text: string, buttons: { id: string, label: string, keys: string[] }[] }} [footer] For a presenter
- *   that `drawsFooter`: what to say below the rows while the row at this place is highlighted
- * @property {(index: number) => string | null} [hint] For a presenter that `drawsHint`: the whole text that the one in the field
- *   can be completed to while the row at this place is highlighted
- * @property {PresenterView} [over] The view this one belongs to, such as that of the row whose actions these are. A presenter
- *   that can leaves it on the screen behind this one, and draws this one small. For any other it is a level like the rest
- */
+/** @typedef {import("./view.js").PresenterView} PresenterView */
 
 /**
  * @typedef {object} Presenter What draws the picker. One is active for the whole launcher.
@@ -123,18 +104,13 @@ const { symbols, signs } = require("../lib/chord.js")
  * @property {(seconds: number, fn: () => void) => void} [after] A timer; without one a search source's `delay` is not waited
  */
 
+const { rowKey, SELECTION_MODE, IN_BACKGROUND, WITHOUT_HISTORY, SECOND } = views
 // The result of a command whose conditions in `requires` cannot be met.
 const HELD = Symbol("held")
 // For how long rows that are listed outside the launcher wait for slow context keys.
 const ROWS_SECONDS = 1
 // For how long the rows of the text before stay while a search works: without them the list would flicker.
 const OLD_ROWS_SECONDS = 0.5
-// Picks a row and keeps nothing of it.
-const WITHOUT_HISTORY = "quickOpen.acceptWithoutHistory"
-const IN_BACKGROUND = "quickOpen.acceptInBackground"
-/** The key of the second thing to do with a row, which stands below the rows. */
-const SECOND = "cmd+enter"
-const SELECTION_MODE = "quickOpen.toggleSelectionMode"
 
 const CLOSE = "close"
 const STAY = "stay"
@@ -174,15 +150,6 @@ function template(text, values) {
         for (const part of path.split(".")) value = value?.[part]
         return value === undefined || value === null ? "" : String(value)
     })
-}
-
-/**
- * The key a row's history is kept under.
- * @param {Row} row
- * @returns {string}
- */
-function rowKey(row) {
-    return row.key ?? `${row.kind ?? "row"}:${row.id ?? row.label}`
 }
 
 /**
@@ -1282,107 +1249,15 @@ function create(host, options = {}) {
         return { spec, text, rows }
     }
 
-    // What the chosen icon theme draws for an icon; the icon itself where the theme has nothing.
-    // The icon it replaces goes along, for a host that cannot draw the theme's.
-    function themed(icon) {
-        const name = settings["quickOpen.iconTheme"]
-        if (!icon || !name) return icon
-        const once = (message) => { if (!problems.some((entry) => entry.message === message)) problem("settings.json", message) }
-        const theme = iconThemes.get(name)
-        if (!theme) return icon
-        try {
-            const own = theme(icon)
-            return own ? { ...own, fallback: icon } : icon
-        } catch (error) {
-            once(`the icon theme "${name}" failed: ${messageOf(error)}`)
-            return icon
-        }
-    }
-
-    // What a pick does to the launcher when it does not close it: it leads to more rows, or stays.
-    function nextOf(row) {
-        if (row.picker || row.keys || row.command === "quickOpen") return "level"
-        return (row.after ?? commands.get(row.command)?.after) === STAY ? "stay" : undefined
-    }
-
-    /** The whole text that Tab makes of the one in the field, or null: to the prefix of a list or a command, or what the row's source says. */
-    function completionOf(level, row) {
-        if (!row || !level?.query.trim()) return null
-        const ofCommand = row.kind === "command" && !isOff(row.command) ? commands.get(row.command)?.prefix : undefined
-        const whole = row.completion !== undefined ? level.query.slice(0, level.query.length - (level.text ?? "").length) + row.completion
-            : !level.switches ? undefined : row.command === "quickOpen" ? row.args?.query : pickers.get(row.picker)?.prefix ?? ofCommand
-        return whole && whole.length > level.query.length && whole.toLowerCase().startsWith(level.query.toLowerCase()) ? whole : null
-    }
-
-    /** The key entry that says what return does with a row, if there is one. In a question return is the answer, and an action is run. */
-    function returnEntry(level, row) {
-        const entry = level.answering || level.actions ? null : resolveKey("enter", row)
-        return entry?.command === "quickOpen.accept" ? null : entry
-    }
-
-    const shortTitle = (id) => id === "quickOpen.showActions" ? "Commands" : id === "quickOpen" ? "Open" : commands.get(id)?.title?.replace(/…$/, "")
-
-    // What return does with a row, in a word or two.
-    function accepting(level, row) {
-        const entry = returnEntry(level, row)
-        if (entry && ![IN_BACKGROUND, WITHOUT_HISTORY].includes(entry.command)) return shortTitle(entry.command) ?? "Run"
-        if (nextOf(row) === "level" || row.command?.startsWith("quickOpen")) return "Open"
-        // An action and a command are their own title, which stands in the row.
-        if (level.actions || row.kind === "command") return "Run"
-        return shortTitle(row.command) ?? "Open"
-    }
-
     // Whether its rows have a checkbox. Return ticks one, and in a question it is the answer. A panel of keys has no way to say that one is done.
     const isSelecting = (level) => Boolean(level?.selecting) && !active.keysOnly
 
-    /** The commands that the person wants below the rows, each with the `id` of its button. */
-    const footerCommands = () => settings["quickOpen.footerCommands"]
-        .map((entry) => typeof entry === "string" ? { command: entry } : entry)
-        .filter(({ command }) => commands.has(command))
-        .map((entry) => ({ ...entry, id: entry.args ? `${entry.command} ${JSON.stringify(entry.args)}` : entry.command }))
-
-    // Whether a command below the rows can do something now: one that takes an item has to take this one.
-    function worksOn({ command: id, args = {} }, level, row) {
-        if (id === "quickOpen.showActions" && level.actions) return false
-        const command = commands.get(id)
-        const ctx = session?.ctx
-        const items = Object.entries(command.args ?? {}).filter(([name, spec]) => (spec.kind || spec.when) && !(name in args))
-        return when.evaluate(command.when, lookup(ctx, row)) && (!items.length || items.some(([, spec]) => accepts(spec, row, ctx)))
-    }
-
-    function footerButton({ id, command, title, args }, level, row) {
-        const isAccept = id === "quickOpen.accept"
-        const chord = isAccept ? "enter" : firstChord(command, lookup(session?.ctx, row), args)
-        const own = isAccept ? accepting(level, row) : shortTitle(command)
-        return { id, label: title ?? own, keys: chord ? signs(chord) : [] }
-    }
-
-    /** The key that begins the selection mode, and selects a row in a question for several answers. */
-    const tickChord = () => firstChord(SELECTION_MODE, lookup(session?.ctx))
-
-    /** What stands below the rows: which list it is or how many are selected, and the keys that help now. */
-    function footerOf(level, index) {
-        const row = level.shown[index]
-        const isFirst = level.spec.name === settings["quickOpen.defaultPicker"]
-        const text = isSelecting(level) || level.picked.size ? `${level.picked.size} selected` : level.spec.step ?? (isFirst ? "" : level.spec.title ?? "")
-        if (!row || row.enabled === false) return { text, buttons: [] }
-        if (level.answering) return { text, buttons: [
-            { id: "quickOpen.accept", label: level.picked.size ? "Done" : "Choose", keys: ["↩"] },
-            ...(level.canPickMany ? [{ id: SELECTION_MODE, label: level.picked.has(rowKey(row)) ? "Deselect" : "Select", keys: signs(tickChord() ?? "") }] : []),
-        ] }
-        // The selection mode keeps its own line, as it says how to end it.
-        const wanted = isSelecting(level) ? [] : footerCommands()
-        if (wanted.length) return { text, buttons: wanted.filter((entry) => worksOn(entry, level, row)).map((entry) => footerButton(entry, level, row)) }
-        const more = level.actions ? undefined : firstChord("quickOpen.showActions", lookup(session?.ctx))
-        const actions = more ? [{ id: "quickOpen.showActions", label: "Commands", keys: signs(more) }] : []
-        if (isSelecting(level)) return { text, buttons: [
-            { id: "quickOpen.accept", label: level.picked.has(rowKey(row)) ? "Deselect" : "Select", keys: ["↩"] }, ...actions,
-            { id: "quickOpen.back", label: "Cancel", keys: ["esc"] },
-        ] }
-        const entry = level.actions ? null : resolveKey(SECOND, row)
-        const second = entry && commands.has(entry.command) && worksOn(entry, level, row) ? [{ id: SECOND, label: shortTitle(entry.command) ?? "Run", keys: signs(SECOND) }] : []
-        return { text, buttons: [{ id: "quickOpen.accept", label: accepting(level, row), keys: ["↩"] }, ...second, ...actions] }
-    }
+    const { completionOf, returnEntry, footerCommands, tickChord, viewOf } = views.create({
+        setting, commands, pickers, iconThemes, isOff, isSelecting, firstChord, rowChords, resolveKey,
+        accepts: (spec, row) => accepts(spec, row, session?.ctx),
+        testOf: (row = null) => lookup(session?.ctx, row),
+        problem: (message) => { if (!problems.some((entry) => entry.message === message)) problem("settings.json", message) },
+    })
 
     function draw(level, first) {
         // Shown again after another level, a level takes up the row it was left on.
@@ -1410,33 +1285,13 @@ function create(host, options = {}) {
         level.text = text
         level.drawnQuery = level.query
         const drawn = styleOf(active)
-        const numbers = settings["quickOpen.showRowKeys"] && active.drawsKeys ? rowChords() : []
-        const hasFooter = active.drawsFooter && drawn.footer !== false
         /** @type {PresenterView} */
         const view = {
-            placeholder: [spec.placeholder ?? spec.title ?? "", !hasFooter && spec.step, level.canPickMany && !active.keysOnly && !hasFooter && tickChord() && `${symbols(tickChord())} selects several`].filter(Boolean).join(" · "),
-            query: level.query,
+            ...viewOf(level, spec, active, drawn),
             selected,
-            ...(spec.delay ? { delay: spec.delay } : {}),
             ...(first && level.selectQuery ? { selectQuery: true } : {}),
-            ...(settings["quickOpen.screen"] !== kernelSettings["quickOpen.screen"].default ? { screen: settings["quickOpen.screen"] } : {}),
-            ...(Object.keys(drawn).length ? { style: drawn } : {}),
             theme: theme(),
             ...(level.over ? { over: level.over } : {}),
-            ...(active.drawsHint ? { hint: (index) => completionOf(level, level.shown[index]) } : {}),
-            ...(active.drawsFooter ? { footer: (index) => footerOf(level, index) } : {}),
-            rows: rows.map((row, index) => {
-                const chord = numbers[index] ?? row.keybinding
-                const isText = chord && !active.drawsKeys
-                const picked = isSelecting(level) && row.enabled !== false ? level.picked.has(rowKey(row)) : undefined
-                const isMarked = picked && !active.drawsChecks
-                const shown = { label: row.label, description: isText || isMarked ? [isMarked && "✓", row.description, isText && symbols(chord)].filter(Boolean).join("  ") : row.description, icon: themed(row.icon), enabled: row.enabled !== false }
-                // Ordered by what is typed, the rows of a section are no longer together.
-                // What only a richer presenter draws is there when the row has it.
-                const more = { kind: row.kind, id: row.id, picked, section: level.headings.get(row) ?? (level.positions.has(row) ? undefined : row.section), keybinding: chord && !isText ? signs(chord) : undefined, mnemonic: row.mnemonic, repeat: row.repeat, next: nextOf(row), positions: level.positions.get(row) }
-                for (const [key, value] of Object.entries(more)) if (value !== undefined) shown[key] = value
-                return shown
-            }),
         }
         level.view = view
         level.selectQuery = false
